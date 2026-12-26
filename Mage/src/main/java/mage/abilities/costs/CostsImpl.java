@@ -7,6 +7,7 @@ import mage.game.Game;
 import mage.target.Targets;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,6 +20,10 @@ public class CostsImpl<T extends Cost> extends ArrayList<T> implements Costs<T> 
     protected String text = null;
 
     public CostsImpl() {
+    }
+
+    public CostsImpl(T... costs) {
+        Collections.addAll(this, costs);
     }
 
     protected CostsImpl(final CostsImpl<T> costs) {

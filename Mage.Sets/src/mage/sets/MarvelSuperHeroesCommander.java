@@ -212,6 +212,8 @@ public final class MarvelSuperHeroesCommander extends ExpansionSet {
         cards.add(new SetCardInfo("Doorman", 720, Rarity.UNCOMMON, mage.cards.d.Doorman.class));
         cards.add(new SetCardInfo("Dora Milaje Elite", 12, Rarity.RARE, mage.cards.d.DoraMilajeElite.class, NON_FULL_USE_VARIOUS));
         cards.add(new SetCardInfo("Dora Milaje Elite", 302, Rarity.RARE, mage.cards.d.DoraMilajeElite.class, NON_FULL_USE_VARIOUS));
+        cards.add(new SetCardInfo("Dragon Man, Reformed Robot", 400, Rarity.RARE, mage.cards.d.DragonManReformedRobot.class, NON_FULL_USE_VARIOUS));
+        cards.add(new SetCardInfo("Dragon Man, Reformed Robot", 82, Rarity.RARE, mage.cards.d.DragonManReformedRobot.class, NON_FULL_USE_VARIOUS));
         cards.add(new SetCardInfo("Dragonskull Summit", 238, Rarity.RARE, mage.cards.d.DragonskullSummit.class, NON_FULL_USE_VARIOUS));
         cards.add(new SetCardInfo("Dragonskull Summit", 468, Rarity.RARE, mage.cards.d.DragonskullSummit.class, NON_FULL_USE_VARIOUS));
         cards.add(new SetCardInfo("Drowned Catacomb", 239, Rarity.RARE, mage.cards.d.DrownedCatacomb.class, NON_FULL_USE_VARIOUS));

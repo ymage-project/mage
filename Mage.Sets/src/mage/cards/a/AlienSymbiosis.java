@@ -2,13 +2,11 @@ package mage.cards.a;
 
 import mage.MageIdentifier;
 import mage.abilities.Ability;
+import mage.abilities.common.MayCastFromGraveyardSourceAbility;
 import mage.abilities.common.SimpleStaticAbility;
 import mage.abilities.costs.Cost;
-import mage.abilities.costs.Costs;
 import mage.abilities.costs.CostsImpl;
 import mage.abilities.costs.common.DiscardCardCost;
-import mage.abilities.costs.mana.ManaCostsImpl;
-import mage.abilities.effects.AsThoughEffectImpl;
 import mage.abilities.effects.common.AttachEffect;
 import mage.abilities.effects.common.continuous.AddCardSubtypeAttachedEffect;
 import mage.abilities.effects.common.continuous.BoostEnchantedEffect;
@@ -17,9 +15,10 @@ import mage.abilities.keyword.EnchantAbility;
 import mage.abilities.keyword.MenaceAbility;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
-import mage.constants.*;
-import mage.game.Game;
-import mage.players.Player;
+import mage.constants.AttachmentType;
+import mage.constants.CardType;
+import mage.constants.Outcome;
+import mage.constants.SubType;
 import mage.target.TargetPermanent;
 import mage.target.common.TargetCreaturePermanent;
 
@@ -49,8 +48,9 @@ public final class AlienSymbiosis extends CardImpl {
         this.addAbility(ability);
 
         // You may cast this card from your graveyard by discarding a card in addition to paying its other costs.
-        this.addAbility(new SimpleStaticAbility(Zone.GRAVEYARD, new AlienSymbiosisGraveyardEffect())
-                .setIdentifier(MageIdentifier.AlienSymbiosisAlternateCast));
+        this.addAbility(new MayCastFromGraveyardSourceAbility(
+                new CostsImpl<Cost>(new DiscardCardCost()).setText("discarding a card"), MageIdentifier.AlienSymbiosisAlternateCast
+        ));
     }
 
     private AlienSymbiosis(final AlienSymbiosis card) {
@@ -60,43 +60,5 @@ public final class AlienSymbiosis extends CardImpl {
     @Override
     public AlienSymbiosis copy() {
         return new AlienSymbiosis(this);
-    }
-}
-class AlienSymbiosisGraveyardEffect extends AsThoughEffectImpl {
-
-    AlienSymbiosisGraveyardEffect() {
-        super(AsThoughEffectType.CAST_FROM_NOT_OWN_HAND_ZONE, Duration.EndOfGame, Outcome.PutCreatureInPlay);
-        this.staticText = "You may cast this card from your graveyard by discarding a card in addition to paying its other costs.";
-    }
-
-    private AlienSymbiosisGraveyardEffect(final AlienSymbiosisGraveyardEffect effect) {
-        super(effect);
-    }
-
-    @Override
-    public AlienSymbiosisGraveyardEffect copy() {
-        return new AlienSymbiosisGraveyardEffect(this);
-    }
-
-    @Override
-    public boolean apply(Game game, Ability source) {
-        return true;
-    }
-
-    @Override
-    public boolean applies(UUID objectId, Ability source, UUID affectedControllerId, Game game) {
-        if (!objectId.equals(source.getSourceId()) || !source.isControlledBy(affectedControllerId)
-                || game.getState().getZone(source.getSourceId()) != Zone.GRAVEYARD) {
-            return false;
-        }
-        Player controller = game.getPlayer(affectedControllerId);
-        if (controller != null) {
-            Costs<Cost> costs = new CostsImpl<>();
-            costs.add(new DiscardCardCost());
-            controller.setCastSourceIdWithAlternateCosts(objectId, new ManaCostsImpl<>("{1}{B}"), costs,
-                    MageIdentifier.AlienSymbiosisAlternateCast);
-            return true;
-        }
-        return false;
     }
 }
