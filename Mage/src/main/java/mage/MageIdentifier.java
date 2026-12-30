@@ -90,6 +90,7 @@ public enum MageIdentifier {
     PrimalPrayersAlternateCast,
     QuilledGreatwurmAlternateCast,
     WickerfolkIndomitableAlternateCast,
+    DragonManReformedRobotAlternateCast,
     UriangerAugureltAlternateCast,
     ValgavothTerrorEaterAlternateCast,
     LightstallInquisitorAlternateCast,

@@ -5,19 +5,23 @@ import mage.MageInt;
 import mage.abilities.Ability;
 import mage.abilities.StaticAbility;
 import mage.abilities.triggers.BeginningOfCombatTriggeredAbility;
+import mage.abilities.common.MayCastFromGraveyardSourceAbility;
 import mage.abilities.common.SimpleStaticAbility;
 import mage.abilities.costs.Cost;
-import mage.abilities.costs.Costs;
 import mage.abilities.costs.CostsImpl;
 import mage.abilities.costs.common.DiscardTargetCost;
-import mage.abilities.costs.mana.ManaCostsImpl;
-import mage.abilities.effects.AsThoughEffectImpl;
 import mage.abilities.effects.Effect;
 import mage.abilities.effects.ReplacementEffectImpl;
 import mage.abilities.effects.common.counter.AddCounterChoiceSourceEffect;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
-import mage.constants.*;
+import mage.constants.CardType;
+import mage.constants.Duration;
+import mage.constants.EffectType;
+import mage.constants.Outcome;
+import mage.constants.SubType;
+import mage.constants.SuperType;
+import mage.constants.Zone;
 import mage.counters.Counter;
 import mage.counters.CounterType;
 import mage.counters.Counters;
@@ -25,7 +29,6 @@ import mage.filter.StaticFilters;
 import mage.game.Game;
 import mage.game.events.GameEvent;
 import mage.game.events.ZoneChangeEvent;
-import mage.players.Player;
 import mage.target.common.TargetCardInHand;
 
 import java.util.UUID;
@@ -52,8 +55,11 @@ public final class MeTheImmortal extends CardImpl {
         // Counters remain on Me as it moves to any zone other than a player's hand or library.
         this.addAbility(new SimpleStaticAbility(Zone.ALL, new MeTheImmortalEffect()));
         // You may cast Me from your graveyard by discarding two cards in addition to paying its other costs.
-        this.addAbility(new SimpleStaticAbility(Zone.ALL, new MeTheImmortalCastEffect())
-                .setIdentifier(MageIdentifier.MeTheImmortalAlternateCast));
+        this.addAbility(new MayCastFromGraveyardSourceAbility(
+                new CostsImpl<Cost>(new DiscardTargetCost(new TargetCardInHand(2, StaticFilters.FILTER_CARD_CARDS)))
+                        .setText("discarding two cards"),
+                MageIdentifier.MeTheImmortalAlternateCast
+        ));
     }
 
     private MeTheImmortal(final MeTheImmortal card) {
@@ -131,48 +137,5 @@ class MeTheImmortalEffect extends ReplacementEffectImpl {
     @Override
     public MeTheImmortalEffect copy() {
         return new MeTheImmortalEffect(this);
-    }
-}
-
-class MeTheImmortalCastEffect extends AsThoughEffectImpl {
-
-    MeTheImmortalCastEffect() {
-        super(AsThoughEffectType.CAST_FROM_NOT_OWN_HAND_ZONE, Duration.EndOfGame, Outcome.Benefit);
-        this.staticText = "you may cast this card from your graveyard " +
-                "by discarding two cards in addition to paying its other costs";
-    }
-
-    private MeTheImmortalCastEffect(final MeTheImmortalCastEffect effect) {
-        super(effect);
-    }
-
-    @Override
-    public MeTheImmortalCastEffect copy() {
-        return new MeTheImmortalCastEffect(this);
-    }
-
-    @Override
-    public boolean apply(Game game, Ability source) {
-        return true;
-    }
-
-    @Override
-    public boolean applies(UUID objectId, Ability source, UUID affectedControllerId, Game game) {
-        if (!source.getSourceId().equals(objectId)
-                || !source.isControlledBy(affectedControllerId)
-                || game.getState().getZone(objectId) != Zone.GRAVEYARD) {
-            return false;
-        }
-        Player controller = game.getPlayer(affectedControllerId);
-        if (controller == null) {
-            return false;
-        }
-        Costs<Cost> costs = new CostsImpl<>();
-        costs.add(new DiscardTargetCost(new TargetCardInHand(2, StaticFilters.FILTER_CARD_CARDS)));
-        controller.setCastSourceIdWithAlternateCosts(
-                objectId, new ManaCostsImpl<>("{2}{G}{U}{R}"), costs,
-                MageIdentifier.MeTheImmortalAlternateCast
-        );
-        return true;
     }
 }
