@@ -13,11 +13,8 @@ import mage.abilities.effects.OneShotEffect;
 import mage.abilities.effects.common.LoseLifeOpponentsEffect;
 import mage.abilities.hint.ValueHint;
 import mage.abilities.triggers.BeginningOfEndStepTriggeredAbility;
-import mage.cards.Cards;
-import mage.cards.CardsImpl;
+import mage.cards.*;
 import mage.constants.*;
-import mage.cards.CardImpl;
-import mage.cards.CardSetInfo;
 import mage.filter.FilterCard;
 import mage.game.Game;
 import mage.game.events.GameEvent;
@@ -103,6 +100,14 @@ class TheCelestialToymakerAttackEffect extends OneShotEffect {
         target.getTargets().forEach(cards::remove);
         controller.revealCards(sourceObject.getIdName() + " - face-up pile", cards, game);
         game.informPlayers(controller.getLogName() + " puts " + faceDownPile.size() + " card" + (faceDownPile.size() == 1 ? "" : "s") + " into the face-down pile");
+        controller.moveCardsToExile(cards.getCards(game), source, game, false, null, "");
+        controller.moveCardsToExile(faceDownPile.getCards(game), source, game, false, null, "");
+        for (Card card : faceDownPile.getCards(game)) {
+            UUID cardId = card.getId();
+            if (game.getState().getZone(cardId) == Zone.EXILED) {
+                card.setFaceDown(true, game);
+            }
+        }
         game.fireEvent(GameEvent.getEvent(GameEvent.EventType.PILED, controller.getId(), source, source.getControllerId(), cards.size() + faceDownPile.size()));
 
         Player defendingPlayer = game.getPlayer(this.getTargetPointer().getFirst(game, source));
