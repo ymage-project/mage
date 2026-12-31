@@ -122,4 +122,71 @@ public class PlanarDieTest extends CardTestPlayerBase {
         setStopAt(3, PhaseStep.END_TURN);
         execute();
     }
+
+    @Test
+    public void test_RollingThePlanarDieDoesNotUseTheStack() {
+        addPlane(playerA, Planes.PLANE_HEDRON_FIELDS_OF_AGADEEM);
+
+        activateAbility(1, PhaseStep.PRECOMBAT_MAIN, playerA, "{0}: Roll the planar");
+        setDieRollResult(playerA, 3); // blank
+        runCode("rolling the planar die is a special action, so nothing goes on the stack", 1, PhaseStep.PRECOMBAT_MAIN, playerA,
+                (info, player, game) -> Assert.assertTrue(info, game.getStack().isEmpty()));
+
+        setStrictChooseMode(true);
+        setStopAt(1, PhaseStep.END_TURN);
+        execute();
+    }
+
+    @Test
+    public void test_PlanarDieCostDoesNotResetAfterPlaneswalking() {
+        addPlane(playerA, Planes.PLANE_HEDRON_FIELDS_OF_AGADEEM);
+
+        // playerA has no mana sources, so only a roll that costs {0} is playable
+        activateAbility(1, PhaseStep.PRECOMBAT_MAIN, playerA, "{0}: Roll the planar");
+        setDieRollResult(playerA, 8); // planar symbol, so playerA planeswalks to another plane
+        waitStackResolved(1, PhaseStep.PRECOMBAT_MAIN);
+        checkPlayableAbility("the roll after planeswalking still costs {1}", 1, PhaseStep.PRECOMBAT_MAIN, playerA, "{0}: Roll the planar", false);
+
+        setStrictChooseMode(true);
+        setStopAt(1, PhaseStep.BEGIN_COMBAT);
+        execute();
+    }
+
+    @Test
+    public void test_ChaosEnsuesUsesTheStack() {
+        // Whenever you roll {CHAOS}, create a 7/7 colorless Eldrazi creature token with annihilator 1
+        addPlane(playerA, Planes.PLANE_HEDRON_FIELDS_OF_AGADEEM);
+
+        activateAbility(1, PhaseStep.PRECOMBAT_MAIN, playerA, "{0}: Roll the planar");
+        setDieRollResult(playerA, 1); // chaos
+        runCode("chaos ensues as a triggered ability, so it waits on the stack", 1, PhaseStep.PRECOMBAT_MAIN, playerA,
+                (info, player, game) -> Assert.assertEquals(info, 1, game.getStack().size()));
+        waitStackResolved(1, PhaseStep.PRECOMBAT_MAIN);
+
+        setStrictChooseMode(true);
+        setStopAt(1, PhaseStep.END_TURN);
+        execute();
+
+        assertPermanentCount(playerA, "Eldrazi Token", 1);
+    }
+
+    @Test
+    public void test_PlaneswalkingUsesTheStack() {
+        addPlane(playerA, Planes.PLANE_HEDRON_FIELDS_OF_AGADEEM);
+
+        activateAbility(1, PhaseStep.PRECOMBAT_MAIN, playerA, "{0}: Roll the planar");
+        setDieRollResult(playerA, 8); // planar symbol
+        runCode("planeswalking is a triggered ability, so the plane is still there while it waits on the stack", 1, PhaseStep.PRECOMBAT_MAIN, playerA,
+                (info, player, game) -> {
+                    Assert.assertEquals(info, 1, game.getStack().size());
+                    Assert.assertEquals(info, Planes.PLANE_HEDRON_FIELDS_OF_AGADEEM, game.getState().getCurrentPlane().getPlaneType());
+                });
+        waitStackResolved(1, PhaseStep.PRECOMBAT_MAIN);
+        runCode("the plane only changes once the trigger resolves", 1, PhaseStep.PRECOMBAT_MAIN, playerA,
+                (info, player, game) -> Assert.assertNotEquals(info, Planes.PLANE_HEDRON_FIELDS_OF_AGADEEM, game.getState().getCurrentPlane().getPlaneType()));
+
+        setStrictChooseMode(true);
+        setStopAt(1, PhaseStep.BEGIN_COMBAT);
+        execute();
+    }
 }
