@@ -1,9 +1,8 @@
 package mage.abilities.effects.common.continuous;
 
 import mage.abilities.Ability;
-import mage.abilities.condition.CompoundCondition;
 import mage.abilities.condition.Condition;
-import mage.abilities.condition.common.IsBeingCastFromHandCondition;
+import mage.abilities.condition.common.IsBeingCastFromZoneCondition;
 import mage.abilities.condition.common.SourceIsSpellCondition;
 import mage.abilities.costs.AlternativeCostSourceAbility;
 import mage.abilities.effects.ContinuousEffectImpl;
@@ -32,7 +31,7 @@ public class CastFromHandWithoutPayingManaCostEffect extends ContinuousEffectImp
         super(duration, Outcome.Detriment);
         Condition condition;
         if (fromHand) {
-            condition = new CompoundCondition(SourceIsSpellCondition.instance, IsBeingCastFromHandCondition.instance);
+            condition = IsBeingCastFromZoneCondition.HAND;
         } else {
             condition = SourceIsSpellCondition.instance;
         }
