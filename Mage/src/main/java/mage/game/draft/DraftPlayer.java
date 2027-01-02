@@ -4,6 +4,7 @@ package mage.game.draft;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -47,7 +48,7 @@ public class DraftPlayer {
 
     public void prepareDeck() {
         if (!hiddenCards.isEmpty()) {
-            Set<Card> cardsToDeck = new HashSet<>();
+            Set<Card> cardsToDeck = new LinkedHashSet<>();
             for (Card card : deck.getSideboard()) {
                 if (!hiddenCards.contains(card.getId())) {
                     cardsToDeck.add(card);

@@ -10,7 +10,7 @@ import mage.game.Game;
 import mage.game.permanent.Permanent;
 import mage.game.permanent.token.Token;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
@@ -71,13 +71,13 @@ public class BecomesCreatureAllEffect extends ContinuousEffectImpl {
 
     @Override
     public boolean apply(Layer layer, SubLayer sublayer, Ability source, Game game) {
-        Set<Permanent> affectedPermanents = new HashSet<>();
+        Set<Permanent> affectedPermanents = new LinkedHashSet<>();
         if (getAffectedObjectsSet()) {
             for (MageObjectReference ref : affectedObjectList) {
                 affectedPermanents.add(ref.getPermanent(game));
             }
         } else {
-            affectedPermanents = new HashSet<>(game.getBattlefield()
+            affectedPermanents = new LinkedHashSet<>(game.getBattlefield()
                     .getActivePermanents(filter, source.getControllerId(), source, game));
         }
 

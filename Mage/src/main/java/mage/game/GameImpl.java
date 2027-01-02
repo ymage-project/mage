@@ -1321,11 +1321,11 @@ public abstract class GameImpl implements Game {
         state.addAbility(new SimpleStaticAbility(Zone.ALL, new FinalityCounterEffect()), null);
 
         // Handle companions
-        Map<Player, Card> playerCompanionMap = new HashMap<>();
+        Map<Player, Card> playerCompanionMap = new LinkedHashMap<>();
         for (Player player : state.getPlayers().values()) {
             // Make a list of legal companions present in the sideboard
-            Set<Card> cards = new HashSet<>(player.getLibrary().getCards(this));
-            Set<Card> potentialCompanions = new HashSet<>();
+            Set<Card> cards = new LinkedHashSet<>(player.getLibrary().getCards(this));
+            Set<Card> potentialCompanions = new LinkedHashSet<>();
             for (Card card : player.getSideboard().getUniqueCards(this)) {
                 for (Ability ability : card.getAbilities(this)) {
                     if (ability instanceof CompanionAbility) {
@@ -2670,7 +2670,7 @@ public abstract class GameImpl implements Game {
             if (commanderIds.isEmpty()) {
                 continue;
             }
-            Set<Card> commanders = new HashSet<>();
+            Set<Card> commanders = new LinkedHashSet<>();
             Cards toMove = new CardsImpl();
             player.getGraveyard()
                     .stream()
@@ -2710,7 +2710,7 @@ public abstract class GameImpl implements Game {
         //
         // Copied cards can be stored in GameState.copiedCards or in game state value (until LKI rework)
         // Copied cards list contains all parts of split/adventure/mdfc
-        Set<Card> allCopiedCards = new HashSet<>();
+        Set<Card> allCopiedCards = new LinkedHashSet<>();
         allCopiedCards.addAll(this.getState().getCopiedCards());
         Map<String, Object> stateSavedCopiedCards = this.getState().getValues(GameState.COPIED_CARD_KEY);
         allCopiedCards.addAll(stateSavedCopiedCards.values()
@@ -2719,7 +2719,7 @@ public abstract class GameImpl implements Game {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList())
         );
-        Set<Card> copiedCardsToRemove = new HashSet<>();
+        Set<Card> copiedCardsToRemove = new LinkedHashSet<>();
         for (Card copiedCard : allCopiedCards) {
             // 722.3c
             // This copy remains in exile for as long as the prepared permanent remains on the battlefield and has
@@ -3634,7 +3634,7 @@ public abstract class GameImpl implements Game {
             return;
         }
         //20100423 - 800.4a
-        Set<Card> toOutside = new HashSet<>();
+        Set<Card> toOutside = new LinkedHashSet<>();
         for (Iterator<Permanent> it = getBattlefield().getAllPermanents().iterator(); it.hasNext(); ) {
             Permanent perm = it.next();
             if (perm.isOwnedBy(playerId)) {
@@ -4207,7 +4207,7 @@ public abstract class GameImpl implements Game {
         if (cards == null) {
             return;
         }
-        Set<Card> set = new HashSet<>(cards);
+        Set<Card> set = new LinkedHashSet<>(cards);
         loadCards(set, ownerId);
     }
 
@@ -4540,7 +4540,7 @@ public abstract class GameImpl implements Game {
 
     protected final Set<UUID> filterCommandersBySearchZone(Set<UUID> commanderMainCards, boolean returnAllCardParts) {
         // filter by zone search (example: if you search commanders on battlefield then must see all sides of mdf cards)
-        Set<UUID> filteredCards = new HashSet<>();
+        Set<UUID> filteredCards = new LinkedHashSet<>();
         if (returnAllCardParts) {
             // need all card parts
             commanderMainCards.stream()
