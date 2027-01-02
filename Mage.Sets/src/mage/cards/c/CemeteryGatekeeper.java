@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import mage.MageInt;
 import mage.MageObject;
+import mage.MageObjectReference;
 import mage.abilities.Ability;
 import mage.abilities.TriggeredAbilityImpl;
 import mage.abilities.common.EntersBattlefieldTriggeredAbility;
@@ -123,6 +124,12 @@ class CemeteryGatekeeperTriggeredAbility extends TriggeredAbilityImpl {
         effect.setTargetPointer(new FixedTarget(event.getPlayerId()));
         effect.setValue("targetId", event.getTargetId());
         effect.setValue("eventType", event.getType());
+        if (event.getType() == GameEvent.EventType.LAND_PLAYED) {
+            Permanent land = game.getPermanent(event.getTargetId());
+            effect.setValue("landMor", land != null ? new MageObjectReference(land, game) : null);
+        } else {
+            effect.setValue("landMor", null);
+        }
         // sourceObjectZoneChangeCounter is not updated until after checkTrigger is called.  Get ZCC from GameState instead.
         effect.setValue("exileId", CardUtil.getExileZoneId(game, sourceId, game.getState().getZoneChangeCounter(sourceId)));
         return true;
@@ -153,7 +160,8 @@ class CemeteryGatekeeperTriggeredAbility extends TriggeredAbilityImpl {
         UUID exileId = (UUID) effect.getValue("exileId");
         if (targetId != null && eventType != null && exileId != null) {
             if (eventType == GameEvent.EventType.LAND_PLAYED) {
-                Permanent permanent = game.getPermanent(targetId);
+                MageObjectReference landMor = (MageObjectReference) effect.getValue("landMor");
+                Permanent permanent = landMor != null ? game.getPermanentOrLKIBattlefield(landMor) : null;
                 return permanent != null && checkCardTypes(permanent.getCardType(game), exileId, game);
             } else if (eventType == GameEvent.EventType.SPELL_CAST) {
                 Spell spell = game.getSpellOrLKIStack(targetId);
