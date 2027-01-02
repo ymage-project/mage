@@ -6,7 +6,7 @@ import mage.game.Game;
 import mage.game.events.GameEvent;
 import mage.watchers.Watcher;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
@@ -14,8 +14,8 @@ import java.util.Set;
  */
 public class AttackedOrBlockedThisCombatWatcher extends Watcher {
 
-    private final Set<MageObjectReference> attackedThisTurnCreatures = new HashSet<>();
-    private final Set<MageObjectReference> blockedThisTurnCreatures = new HashSet<>();
+    private final Set<MageObjectReference> attackedThisTurnCreatures = new LinkedHashSet<>();
+    private final Set<MageObjectReference> blockedThisTurnCreatures = new LinkedHashSet<>();
 
     public AttackedOrBlockedThisCombatWatcher() {
         super(WatcherScope.GAME);

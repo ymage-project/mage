@@ -34,9 +34,9 @@ public class DamageDoneWatcher extends Watcher {
 
     public DamageDoneWatcher() {
         super(WatcherScope.GAME);
-        this.damagingObjects = new HashMap<>();
-        this.damagedObjects = new HashMap<>();
-        this.objectsToPlayersDamaged = new HashMap<>();
+        this.damagingObjects = new LinkedHashMap<>();
+        this.damagedObjects = new LinkedHashMap<>();
+        this.objectsToPlayersDamaged = new LinkedHashMap<>();
     }
 
     @Override

@@ -98,7 +98,7 @@ public abstract class PermanentImpl extends CardImpl implements Permanent {
     protected MageObjectReference attacking; // refers to defenderId if attacking, null if not attacking
     protected Set<UUID> entersAttackingDefenders; // enters the battlefield attacking one of them (508.4), null if not
     protected int blocking;
-    protected final Set<MageObjectReference> blockingSet = new HashSet<>(); // refers to blocked creatures
+    protected final Set<MageObjectReference> blockingSet = new LinkedHashSet<>(); // refers to blocked creatures
     // number of creatures the permanent can block
     protected int maxBlocks = 1;
     // minimal number of creatures the creature can be blocked by
@@ -1312,7 +1312,7 @@ public abstract class PermanentImpl extends CardImpl implements Permanent {
                 deathtouched = true;
             }
             if (dealtDamageByThisTurn == null) {
-                dealtDamageByThisTurn = new HashSet<>();
+                dealtDamageByThisTurn = new LinkedHashSet<>();
             }
             // Unstable ability - Earl of Squirrel
             if (sourceAbilities.containsKey(SquirrellinkAbility.getInstance().getId())) {
@@ -1853,7 +1853,7 @@ public abstract class PermanentImpl extends CardImpl implements Permanent {
 
     @Override
     public Set<MageObjectReference> getBlockingRefs() {
-        return new HashSet<>(blockingSet);
+        return new LinkedHashSet<>(blockingSet);
     }
 
     @Override
@@ -1917,7 +1917,7 @@ public abstract class PermanentImpl extends CardImpl implements Permanent {
     @Override
     public Set<MageObjectReference> getDealtDamageByThisTurn() {
         if (dealtDamageByThisTurn == null) {
-            return new HashSet<>();
+            return new LinkedHashSet<>();
         }
         return dealtDamageByThisTurn;
     }
@@ -2379,7 +2379,7 @@ public abstract class PermanentImpl extends CardImpl implements Permanent {
         int damageDealt = fightTarget.damage(getPower().getValue(), getId(), source, game);
 
         if (batchTrigger) {
-            Set<MageObjectReference> morSet = new HashSet<>();
+            Set<MageObjectReference> morSet = new LinkedHashSet<>();
             morSet.add(new MageObjectReference(this, game));
             morSet.add(new MageObjectReference(fightTarget, game));
             String data = UUID.randomUUID().toString();

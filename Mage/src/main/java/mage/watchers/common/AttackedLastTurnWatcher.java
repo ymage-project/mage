@@ -2,7 +2,7 @@
 package mage.watchers.common;
 
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -56,14 +56,14 @@ public class AttackedLastTurnWatcher extends Watcher {
         if (attackedLastTurnCreatures.get(combatPlayerId) != null) {
             return attackedLastTurnCreatures.get(combatPlayerId);
         }
-        return new HashSet<>();
+        return new LinkedHashSet<>();
     }
 
     public Set<MageObjectReference> getAttackedThisTurnCreatures(UUID combatPlayerId) {
         if (attackedThisTurnCreatures.get(combatPlayerId) != null) {
             return attackedThisTurnCreatures.get(combatPlayerId);
         }
-        return new HashSet<>();
+        return new LinkedHashSet<>();
     }
 
 }

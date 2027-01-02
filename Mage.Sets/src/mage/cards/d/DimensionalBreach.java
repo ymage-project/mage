@@ -20,7 +20,6 @@ import mage.players.Player;
 import mage.target.TargetCard;
 import mage.target.common.TargetCardInExile;
 
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -89,7 +88,7 @@ class DimensionalBreachExileEffect extends OneShotEffect {
 
 class DimensionalBreachDelayedTriggeredAbility extends DelayedTriggeredAbility {
 
-    private final Set<MageObjectReference> morSet = new HashSet<>();
+    private final Set<MageObjectReference> morSet = new LinkedHashSet<>();
 
     DimensionalBreachDelayedTriggeredAbility(Set<MageObjectReference> morSet) {
         super(new DimensionalBreachReturnEffect(morSet), Duration.Custom, false, false);
@@ -130,7 +129,7 @@ class DimensionalBreachDelayedTriggeredAbility extends DelayedTriggeredAbility {
 
 class DimensionalBreachReturnEffect extends OneShotEffect {
 
-    private final Set<MageObjectReference> morSet = new HashSet<>();
+    private final Set<MageObjectReference> morSet = new LinkedHashSet<>();
 
     DimensionalBreachReturnEffect(Set<MageObjectReference> morSet) {
         super(Outcome.PutCardInPlay);

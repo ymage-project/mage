@@ -19,7 +19,7 @@ import mage.players.Player;
 import mage.target.targetpointer.FixedTarget;
 import mage.watchers.Watcher;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
@@ -142,7 +142,7 @@ class ExertedThisTurnWatcher extends Watcher {
 
     public ExertedThisTurnWatcher() {
         super(WatcherScope.GAME);
-        exertedThisTurnCreatures = new HashSet<>();
+        exertedThisTurnCreatures = new LinkedHashSet<>();
     }
 
     @Override

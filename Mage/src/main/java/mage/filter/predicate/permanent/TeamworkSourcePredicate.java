@@ -8,7 +8,8 @@ import mage.game.Game;
 import mage.game.permanent.Permanent;
 import mage.util.CardUtil;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /**
  *
@@ -19,8 +20,8 @@ public enum TeamworkSourcePredicate implements ObjectSourcePlayerPredicate<Perma
 
     @Override
     public boolean apply(ObjectSourcePlayer<Permanent> input, Game game) {
-        HashSet<MageObjectReference> set = CardUtil.getSourceCostsTag(
-                game, input.getSource(), TeamworkAbility.TEAMWORK_CREATURES_KEY, new HashSet<>()
+        Set<MageObjectReference> set = CardUtil.getSourceCostsTag(
+                game, input.getSource(), TeamworkAbility.TEAMWORK_CREATURES_KEY, new LinkedHashSet<>()
         );
         return set.contains(new MageObjectReference(input.getObject(), game));
     }

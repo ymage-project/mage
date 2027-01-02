@@ -23,7 +23,6 @@ import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.target.common.TargetPermanentSameController;
 
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -122,7 +121,7 @@ class SorrowsPathSwitchBlockersEffect extends OneShotEffect {
                 // trigger whenever a creature blocks one of the attacking creatures will trigger again, though; those kinds of abilities trigger once for each creature that blocks.
                 reassignBlocker(blocker1, attackers2, game, source);
                 reassignBlocker(blocker2, attackers1, game, source);
-                Set<MageObjectReference> morSet = new HashSet<>();
+                Set<MageObjectReference> morSet = new LinkedHashSet<>();
                 attackers1
                         .stream()
                         .map(permanent -> new MageObjectReference(permanent, game))
