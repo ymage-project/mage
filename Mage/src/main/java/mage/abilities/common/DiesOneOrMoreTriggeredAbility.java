@@ -4,6 +4,7 @@ import mage.MageObject;
 import mage.abilities.BatchTriggeredAbility;
 import mage.abilities.TriggeredAbilityImpl;
 import mage.abilities.effects.Effect;
+import mage.cards.Card;
 import mage.constants.Zone;
 import mage.filter.FilterPermanent;
 import mage.game.Game;
@@ -14,8 +15,10 @@ import mage.game.permanent.Permanent;
 import mage.target.targetpointer.FixedTargets;
 import mage.util.CardUtil;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -70,14 +73,12 @@ public class DiesOneOrMoreTriggeredAbility extends TriggeredAbilityImpl implemen
             return false;
         }
         if (setTargetPointer) {
-            this.getAllEffects().setTargetPointer(new FixedTargets(
-                    events.stream()
-                            .map(ZoneChangeEvent::getTarget)
-                            .flatMap(x -> CardUtil.getAllCardsFromPermanentLeftBattlefield(x, game).stream())
-                            .filter(Objects::nonNull)
-                            .collect(Collectors.toSet()),
-                    game
-            ));
+            Set<Card> cards = events.stream()
+                    .map(ZoneChangeEvent::getTarget)
+                    .flatMap(x -> CardUtil.getAllCardsFromPermanentLeftBattlefield(x, game).stream())
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
+            this.getAllEffects().setTargetPointer(new FixedTargets(cards, game));
         }
         return true;
     }

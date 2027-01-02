@@ -2,6 +2,7 @@ package mage.choices;
 
 import mage.constants.SubType;
 
+import java.util.LinkedHashSet;
 import java.util.stream.Collectors;
 
 /**
@@ -11,7 +12,7 @@ public class ChoiceLandType extends ChoiceImpl {
 
     public ChoiceLandType() {
         super(true);
-        this.setChoices(SubType.getLandTypes().stream().map(SubType::toString).collect(Collectors.toSet()));
+        this.setChoices(SubType.getLandTypes().stream().map(SubType::toString).collect(Collectors.toCollection(LinkedHashSet::new)));
         this.message = "Choose a land type";
     }
 

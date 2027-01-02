@@ -12,6 +12,7 @@ import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.util.CardUtil;
 
+import java.util.LinkedHashSet;
 import java.util.stream.Collectors;
 
 /**
@@ -38,7 +39,7 @@ public class ChooseLandTypeEffect extends OneShotEffect {
         if (controller != null && mageObject != null) {
             Choice typeChoice = new ChoiceImpl(true);
             typeChoice.setMessage("Choose land type");
-            typeChoice.setChoices(SubType.getLandTypes().stream().map(SubType::toString).collect(Collectors.toSet()));
+            typeChoice.setChoices(SubType.getLandTypes().stream().map(SubType::toString).collect(Collectors.toCollection(LinkedHashSet::new)));
             if (controller.choose(outcome, typeChoice, game)) {
                 if (!game.isSimulation()) {
                     game.informPlayers(mageObject.getName() + ": " + controller.getLogName() + " has chosen " + typeChoice.getChoice());

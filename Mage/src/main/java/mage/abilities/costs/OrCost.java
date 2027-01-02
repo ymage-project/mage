@@ -103,14 +103,21 @@ public class OrCost implements Cost {
             default:
                 Map<String, Cost> costMap = usable
                         .stream()
-                        .collect(Collectors.toMap(Cost::getText, Function.identity()));
+                        .collect(Collectors.toMap(
+                                Cost::getText,
+                                Function.identity(),
+                                (a, b) -> {
+                                    throw new IllegalStateException("Duplicate cost text: " + a.getText());
+                                },
+                                LinkedHashMap::new
+                        ));
                 Choice choice = new ChoiceImpl(true);
                 choice.setMessage("Choose a cost to pay");
                 choice.setChoices(costMap
                         .keySet()
                         .stream()
                         .map(CardUtil::getTextWithFirstCharUpperCase)
-                        .collect(Collectors.toSet()));
+                        .collect(Collectors.toCollection(LinkedHashSet::new)));
                 controller.choose(Outcome.Neutral, choice, game);
                 selectedCost = costMap.getOrDefault(
                         CardUtil.getTextWithFirstCharLowerCase(choice.getChoice()), null);

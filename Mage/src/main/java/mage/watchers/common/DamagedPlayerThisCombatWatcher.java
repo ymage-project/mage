@@ -56,6 +56,6 @@ public class DamagedPlayerThisCombatWatcher extends Watcher {
     public Set<MageObjectReference> getPermanents(UUID controllerID, UUID damagedPlayerID) {
         return permanents.getOrDefault(controllerID, Collections.emptyList()).stream()
                          .filter((mor) -> damagedPlayerID.equals(damageTarget.get(mor)))
-                         .collect(Collectors.toSet());
+                         .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 }

@@ -653,8 +653,8 @@ public enum SubType {
         }
     }
 
-    private static final Set<SubType> landTypes = new HashSet<>();
-    private static final Map<SubTypeSet, Set<SubType>> subTypeSetMap = new HashMap<>();
+    private static final Set<SubType> landTypes = new LinkedHashSet<>();
+    private static final Map<SubTypeSet, Set<SubType>> subTypeSetMap = new LinkedHashMap<>();
 
     static {
         for (SubTypeSet subTypeSet : SubTypeSet.values()) {
@@ -662,7 +662,7 @@ public enum SubType {
                     subTypeSet,
                     Arrays.stream(values())
                             .filter(subType -> subType.getSubTypeSet() == subTypeSet)
-                            .collect(Collectors.toSet())
+                            .collect(Collectors.toCollection(LinkedHashSet::new))
             );
         }
         landTypes.addAll(subTypeSetMap.get(SubTypeSet.BasicLandType));

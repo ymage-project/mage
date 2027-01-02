@@ -16,6 +16,7 @@ import mage.game.Game;
 import mage.target.Target;
 import mage.target.targetpointer.FixedTargets;
 
+import java.util.LinkedHashSet;
 import java.util.stream.Collectors;
 
 /**
@@ -102,7 +103,7 @@ class OverloadedEffect extends OneShotEffect {
         innerEffects.setTargetPointer(new FixedTargets(
                 target.possibleTargets(source.getControllerId(), source, game)
                         .stream().map(id -> new MageObjectReference(id, game))
-                        .collect(Collectors.toSet())));
+                        .collect(Collectors.toCollection(LinkedHashSet::new))));
         return innerEffects.stream().allMatch(effect -> {
             if (effect instanceof OneShotEffect) {
                 if (!effect.apply(game, source)) {

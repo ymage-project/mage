@@ -103,7 +103,7 @@ public abstract class PlayerImpl implements Player, Serializable {
     protected Cards sideboard;
     protected Cards hand;
     protected Graveyard graveyard;
-    protected Set<UUID> commandersIds = new HashSet<>();
+    protected Set<UUID> commandersIds = new LinkedHashSet<>();
 
     protected Abilities<Ability> abilities;
     protected Counters counters;
@@ -338,7 +338,7 @@ public abstract class PlayerImpl implements Player, Serializable {
         this.graveyard = player.getGraveyard().copy();
 
         //noinspection deprecation - it's ok to use it in inner methods
-        this.commandersIds = new HashSet<>(player.getCommandersIds());
+        this.commandersIds = new LinkedHashSet<>(player.getCommandersIds());
 
         this.abilities = player.getAbilities().copy();
         this.counters = player.getCountersAsCopy();
@@ -3308,7 +3308,7 @@ public abstract class PlayerImpl implements Player, Serializable {
 
         Choice choice = new ChoiceImpl(true);
         choice.setMessage("Choose which die roll result to keep (the rest will be ignored)");
-        choice.setChoices(choices.stream().sorted().map(Object::toString).collect(Collectors.toSet()));
+        choice.setChoices(choices.stream().sorted().map(Object::toString).collect(Collectors.toCollection(LinkedHashSet::new)));
 
         this.choose(Outcome.Neutral, choice, game);
         Object defaultChoice = choices.iterator().next();
@@ -3515,7 +3515,7 @@ public abstract class PlayerImpl implements Player, Serializable {
         } else if (rollDiceEvent.getRollDieType() == RollDieType.PLANAR && rollDiceEvent.getAmount() > 1) {
             final Choice choice = new ChoiceImpl(true);
             choice.setMessage("Choose which die roll result to keep (the rest will be ignored)");
-            choice.setChoices(dieRolls.stream().map(RollDieResult::getPlanarResult).map(PlanarDieRollResult::toString).collect(Collectors.toSet()));
+            choice.setChoices(dieRolls.stream().map(RollDieResult::getPlanarResult).map(PlanarDieRollResult::toString).collect(Collectors.toCollection(LinkedHashSet::new)));
             this.choose(Outcome.Neutral, choice, game);
             final RollDieResult chosen = dieRolls.stream()
                     .filter(o -> o.getPlanarResult().toString().equals(choice.getChoice()))

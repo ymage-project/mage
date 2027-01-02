@@ -757,7 +757,7 @@ public interface Game extends MageItem, Serializable, Copyable<Game> {
                 .map(this::getCard)
                 .filter(Objects::nonNull)
                 .filter(card -> Zone.COMMAND.equals(this.getState().getZone(card.getId())))
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     /**
@@ -777,8 +777,8 @@ public interface Game extends MageItem, Serializable, Copyable<Game> {
         Set<Card> needCommandersCards = needCommandersIds.stream()
                 .map(this::getCard)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-        Set<Card> res = new HashSet<>();
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Set<Card> res = new LinkedHashSet<>();
 
         // hand
         if (needZones.contains(Zone.ALL) || needZones.contains(Zone.HAND)) {

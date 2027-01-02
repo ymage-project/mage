@@ -68,7 +68,7 @@ public class AddCounterChoiceSourceEffect extends OneShotEffect {
                 this.counterTypes
                         .stream()
                         .map(counterType -> CardUtil.getTextWithFirstCharUpperCase(counterType.getName()))
-                        .collect(Collectors.toSet())
+                        .collect(Collectors.toCollection(LinkedHashSet::new))
         );
 
         if (!player.choose(Outcome.Neutral, counterChoice, game)) {
