@@ -19,7 +19,7 @@ import mage.game.permanent.token.Dragon55Token;
 import mage.players.Player;
 import mage.util.CardUtil;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -75,7 +75,7 @@ class DayOfTheDragonsEntersEffect extends OneShotEffect {
         Player controller = game.getPlayer(source.getControllerId());
         MageObject sourceObject = game.getObject(source);
         if (controller != null && sourceObject != null) {
-            Set<Card> toExile = new HashSet<>();
+            Set<Card> toExile = new LinkedHashSet<>();
             toExile.addAll(game.getBattlefield().getAllActivePermanents(filter, source.getControllerId(), game));
             if (!toExile.isEmpty()) {
                 UUID exileId = CardUtil.getExileZoneId(game, source.getSourceId(), source.getStackMomentSourceZCC());

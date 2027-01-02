@@ -14,6 +14,7 @@ import mage.game.Game;
 import mage.game.permanent.Permanent;
 
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -75,7 +76,7 @@ class MagnigothTreefolkEffect extends ContinuousEffectImpl {
                         .getBasicLands()
                         .stream()
                         .filter(subType -> p.hasSubtype(subType, game))
-                        .collect(Collectors.toSet()))
+                        .collect(Collectors.toCollection(LinkedHashSet::new)))
                 .flatMap(Collection::stream)
                 .distinct()
                 .collect(Collectors.toList());

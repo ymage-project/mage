@@ -16,7 +16,7 @@ import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.target.common.TargetAttackingCreature;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -84,9 +84,9 @@ class GeneralJarkeldSwitchBlockersEffect extends OneShotEffect {
                 CombatGroup chosenGroup1 = game.getCombat().findGroup(attacker1.getId());
                 CombatGroup chosenGroup2 = game.getCombat().findGroup(attacker2.getId());
                 if (chosenGroup1 != null && chosenGroup2 != null) {
-                    Set<Permanent> blockers1 = new HashSet<>();
-                    Set<Permanent> blockers2 = new HashSet<>();
-                    Set<Permanent> multiBlockers = new HashSet<>();
+                    Set<Permanent> blockers1 = new LinkedHashSet<>();
+                    Set<Permanent> blockers2 = new LinkedHashSet<>();
+                    Set<Permanent> multiBlockers = new LinkedHashSet<>();
 
                     blockerSearch1:
                     for (UUID blockerId : chosenGroup1.getBlockers()) {

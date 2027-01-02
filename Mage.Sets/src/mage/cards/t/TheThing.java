@@ -24,6 +24,7 @@ import mage.game.Game;
 import mage.game.permanent.Permanent;
 import mage.target.TargetPermanent;
 
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -96,7 +97,7 @@ class TheThingEffect extends OneShotEffect {
                     .values()
                     .stream()
                     .map(Counter::copy)
-                    .collect(Collectors.toSet());
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
             for (Counter counter : counters) {
                 permanent.addCounters(counter, source, game);
             }

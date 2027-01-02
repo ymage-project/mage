@@ -19,7 +19,7 @@ import mage.game.stack.Spell;
 import mage.players.Player;
 import mage.target.TargetPermanent;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -91,7 +91,7 @@ class UltimateMagicMeteorEffect extends OneShotEffect {
         if (player == null) {
             return false;
         }
-        Set<Permanent> permanents = new HashSet<>();
+        Set<Permanent> permanents = new LinkedHashSet<>();
         for (UUID playerId : game.getOpponents(source.getControllerId())) {
             FilterPermanent filter = this.filter.copy();
             Optional.ofNullable(playerId)

@@ -20,7 +20,7 @@ import mage.game.events.ZoneChangeEvent;
 import mage.players.Player;
 import mage.watchers.Watcher;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -152,7 +152,7 @@ class GlimpseTheCosmosReplacementEffect extends ReplacementEffectImpl {
 
 class GlimpseTheCosmosWatcher extends Watcher {
 
-    private final Set<Card> sourceCards = new HashSet<>();
+    private final Set<Card> sourceCards = new LinkedHashSet<>();
 
     public GlimpseTheCosmosWatcher() {
         super(WatcherScope.GAME);

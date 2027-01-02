@@ -1,7 +1,7 @@
 
 package mage.cards.f;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import mage.abilities.Ability;
@@ -93,7 +93,7 @@ class FlickerformEffect extends OneShotEffect {
             Permanent enchantedCreature = game.getPermanent(enchantment.getAttachedTo());
             if (enchantedCreature != null) {
                 // creature and its auras must be exiled at the same time
-                Set<Card> toExile = new HashSet<>();
+                Set<Card> toExile = new LinkedHashSet<>();
                 toExile.add(enchantedCreature);
                 for (UUID attachmentId : enchantedCreature.getAttachments()) {
                     Permanent attachment = game.getPermanent(attachmentId);
@@ -167,7 +167,7 @@ class FlickerformReturnEffect extends OneShotEffect {
         owner.moveCards(enchantedCard, Zone.BATTLEFIELD, source, game);
         Permanent newPermanent = CardUtil.getPermanentFromCardPutToBattlefield(enchantedCard, game);
         if (newPermanent != null) {
-            Set<Card> toBattlefieldAttached = new HashSet<>();
+            Set<Card> toBattlefieldAttached = new LinkedHashSet<>();
             for (Card enchantment : exileZone.getCards(game)) {
                 if (filterAura.match(enchantment, game)) {
                     boolean canTarget = false;

@@ -19,6 +19,7 @@ import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.target.TargetPermanent;
 
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -85,7 +86,7 @@ class AethericAmplifierDoublePermanentEffect extends OneShotEffect {
                 .map(counter -> CounterType
                         .findByName(counter.getName())
                         .createInstance(counter.getCount()))
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
 
         if (counters.isEmpty()) {
             return false;
@@ -127,7 +128,7 @@ class AethericAmplifierDoubleControllerEffect extends OneShotEffect {
                 .map(counter -> CounterType
                         .findByName(counter.getName())
                         .createInstance(counter.getCount()))
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
 
         if (counters.isEmpty()) {
             return false;

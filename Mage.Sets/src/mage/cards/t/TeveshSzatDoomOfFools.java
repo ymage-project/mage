@@ -23,7 +23,7 @@ import mage.players.Player;
 import mage.target.TargetPermanent;
 import mage.target.targetpointer.FixedTarget;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -162,7 +162,7 @@ class TeveshSzatDoomOfFoolsCommanderEffect extends OneShotEffect {
 
         // put all commanders to battlefield under control
         // TODO: doesn't support range of influence (e.g. take control of all commanders)
-        Set<Card> commandersToPut = new HashSet<>();
+        Set<Card> commandersToPut = new LinkedHashSet<>();
         game.getPlayerList().stream()
                 .map(game::getPlayer)
                 .filter(Objects::nonNull)

@@ -17,7 +17,7 @@ import mage.game.permanent.token.TreasureToken;
 import mage.players.Player;
 import mage.target.TargetPermanent;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -68,7 +68,7 @@ class VisionsOfRuinEffect extends OneShotEffect {
 
     @Override
     public boolean apply(Game game, Ability source) {
-        Set<Permanent> permanents = new HashSet<>();
+        Set<Permanent> permanents = new LinkedHashSet<>();
         for (UUID playerId : game.getOpponents(source.getControllerId())) {
             Player opponent = game.getPlayer(playerId);
             if (opponent == null || game.getBattlefield().count(

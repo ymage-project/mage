@@ -84,12 +84,16 @@ class LuminatePrimordialEffect extends OneShotEffect {
                 .flatMap(Collection::stream)
                 .map(game::getPermanent)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
         Map<UUID, Integer> map = permanents
                 .stream()
                 .collect(Collectors.toMap(
                         Controllable::getControllerId,
-                        permanent -> permanent.getPower().getValue()
+                        permanent -> permanent.getPower().getValue(),
+                        (a, b) -> {
+                            throw new IllegalStateException("Duplicate key " + a);
+                        },
+                        LinkedHashMap::new
                 ));
         controller.moveCards(permanents, Zone.EXILED, source, game);
         for (Map.Entry<UUID, Integer> entry : map.entrySet()) {

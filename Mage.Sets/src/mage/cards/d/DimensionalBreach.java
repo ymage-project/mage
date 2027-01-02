@@ -4,6 +4,7 @@ import mage.MageObjectReference;
 import mage.abilities.Ability;
 import mage.abilities.DelayedTriggeredAbility;
 import mage.abilities.effects.OneShotEffect;
+import mage.cards.Card;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
 import mage.cards.Cards;
@@ -20,6 +21,7 @@ import mage.target.TargetCard;
 import mage.target.common.TargetCardInExile;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -79,7 +81,7 @@ class DimensionalBreachExileEffect extends OneShotEffect {
                 .stream()
                 .filter(c -> game.getState().getZone(c.getId()) == Zone.EXILED)
                 .map(c -> new MageObjectReference(c, game))
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
         game.addDelayedTriggeredAbility(new DimensionalBreachDelayedTriggeredAbility(morSet), source);
         return true;
     }
@@ -151,13 +153,12 @@ class DimensionalBreachReturnEffect extends OneShotEffect {
         if (player == null) {
             return false;
         }
-        Cards cards = new CardsImpl(
-                morSet.stream()
-                        .map(mor -> mor.getCard(game))
-                        .filter(Objects::nonNull)
-                        .filter(c -> c.isOwnedBy(game.getActivePlayerId()))
-                        .collect(Collectors.toSet())
-        );
+        Set<Card> cardsToReturn = morSet.stream()
+                .map(mor -> mor.getCard(game))
+                .filter(Objects::nonNull)
+                .filter(c -> c.isOwnedBy(game.getActivePlayerId()))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Cards cards = new CardsImpl(cardsToReturn);
         if (cards.isEmpty()) {
             return false;
         }

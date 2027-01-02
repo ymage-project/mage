@@ -21,7 +21,7 @@ import mage.target.Target;
 import mage.target.common.TargetCardInOpponentsGraveyard;
 import mage.target.targetadjustment.ForEachPlayerTargetsAdjuster;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -79,7 +79,7 @@ class SepulchralPrimordialEffect extends OneShotEffect {
     public boolean apply(Game game, Ability source) {
         Player controller = game.getPlayer(source.getControllerId());
         if (controller != null) {
-            Set<Card> cardsToBattlefield = new HashSet<>();
+            Set<Card> cardsToBattlefield = new LinkedHashSet<>();
             for (Target target : source.getTargets()) {
                 if (target instanceof TargetCardInOpponentsGraveyard) {
                     Card targetCard = game.getCard(target.getFirstTarget());

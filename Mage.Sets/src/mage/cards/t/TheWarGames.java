@@ -117,7 +117,7 @@ class TheWarGamesEffect extends OneShotEffect {
                                     addedTokens.stream()
                                             .map(game::getPermanent)
                                             .filter(Objects::nonNull)
-                                            .collect(Collectors.toSet()), game
+                                            .collect(Collectors.toList()), game
                             )), source
             );
         }

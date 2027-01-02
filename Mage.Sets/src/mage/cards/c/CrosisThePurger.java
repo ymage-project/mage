@@ -7,6 +7,7 @@ import mage.abilities.costs.mana.ManaCostsImpl;
 import mage.abilities.effects.OneShotEffect;
 import mage.abilities.effects.common.DoIfCostPaid;
 import mage.abilities.keyword.FlyingAbility;
+import mage.cards.Card;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
 import mage.cards.Cards;
@@ -19,6 +20,8 @@ import mage.constants.SuperType;
 import mage.game.Game;
 import mage.players.Player;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -84,13 +87,12 @@ class CrosisThePurgerEffect extends OneShotEffect {
             return false;
         }
         damagedPlayer.revealCards("hand of " + damagedPlayer.getName(), damagedPlayer.getHand(), game);
-        Cards cards = new CardsImpl(
-                damagedPlayer.getHand()
-                        .getCards(game)
-                        .stream()
-                        .filter(card -> card.getColor(game).shares(choice.getColor()))
-                        .collect(Collectors.toSet())
-        );
+        Set<Card> cardsToDiscard = damagedPlayer.getHand()
+                .getCards(game)
+                .stream()
+                .filter(card -> card.getColor(game).shares(choice.getColor()))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Cards cards = new CardsImpl(cardsToDiscard);
         damagedPlayer.discard(cards, false, source, game);
         return true;
     }

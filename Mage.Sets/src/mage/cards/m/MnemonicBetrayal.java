@@ -16,6 +16,7 @@ import mage.players.Player;
 import mage.util.CardUtil;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -97,7 +98,7 @@ class MnemonicBetrayalExileEffect extends OneShotEffect {
         game.addDelayedTriggeredAbility(new MnemonicBetrayalDelayedTriggeredAbility(
                 cards.stream()
                         .map(uuid -> new MageObjectReference(uuid, game))
-                        .collect(Collectors.toSet())
+                        .collect(Collectors.toCollection(LinkedHashSet::new))
         ), source);
         return true;
     }

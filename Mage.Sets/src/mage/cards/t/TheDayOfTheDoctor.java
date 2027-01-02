@@ -8,10 +8,13 @@ import mage.constants.*;
 import mage.filter.FilterPermanent;
 import mage.filter.StaticFilters;
 import mage.game.Game;
+import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.target.TargetPermanent;
 import mage.util.CardUtil;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -122,18 +125,16 @@ class TheDayOfTheDoctorChooseEffect extends OneShotEffect {
         if (!player.chooseUse(outcome, "Exile all other creatures?", source, game)) {
             return false;
         }
-        player.moveCards(
-                game.getBattlefield()
-                        .getActivePermanents(
-                                StaticFilters.FILTER_PERMANENT_CREATURE,
-                                source.getControllerId(), source, game
-                        )
-                        .stream()
-                        .filter(permanent -> !target.getTargets()
-                                .contains(permanent.getId()))
-                        .collect(Collectors.toSet()),
-                Zone.EXILED, source, game
-        );
+        Set<Permanent> toExile = game.getBattlefield()
+                .getActivePermanents(
+                        StaticFilters.FILTER_PERMANENT_CREATURE,
+                        source.getControllerId(), source, game
+                )
+                .stream()
+                .filter(permanent -> !target.getTargets()
+                        .contains(permanent.getId()))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        player.moveCards(toExile, Zone.EXILED, source, game);
         player.damage(13, source, game);
         return true;
     }

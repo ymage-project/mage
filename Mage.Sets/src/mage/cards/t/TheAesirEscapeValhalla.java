@@ -18,6 +18,8 @@ import mage.target.common.TargetCardInGraveyard;
 import mage.target.common.TargetControlledCreaturePermanent;
 import mage.util.CardUtil;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -161,12 +163,11 @@ class TheAesirEscapeValhallaThreeEffect extends OneShotEffect {
         if (controller == null) {
             return false;
         }
-        controller.moveCards(
-            Stream.concat(
+        Set<Card> cardsToReturn = Stream.concat(
                 (sourcePermanent != null) ? Stream.of(sourcePermanent) : Stream.of(),
                 exileZone.getCards(game).stream()
-            ).collect(Collectors.toSet()),
-        Zone.HAND, source, game);
+        ).collect(Collectors.toCollection(LinkedHashSet::new));
+        controller.moveCards(cardsToReturn, Zone.HAND, source, game);
         return true;
     }
 

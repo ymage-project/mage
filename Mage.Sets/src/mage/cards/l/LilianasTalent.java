@@ -9,6 +9,7 @@ import mage.abilities.effects.common.AttachEffect;
 import mage.abilities.effects.common.DestroyTargetEffect;
 import mage.abilities.effects.common.continuous.GainAbilityAttachedEffect;
 import mage.abilities.keyword.EnchantAbility;
+import mage.cards.Card;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
 import mage.constants.*;
@@ -22,8 +23,10 @@ import mage.target.common.TargetPlaneswalkerPermanent;
 import mage.target.targetpointer.FixedTarget;
 
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -83,19 +86,18 @@ class LilianasTalentEffect extends OneShotEffect {
     @Override
     public boolean apply(Game game, Ability source) {
         Player player = game.getPlayer(source.getControllerId());
-        return player != null
-                && player
-                .moveCards(
-                        game.getState()
-                                .getPlayersInRange(source.getControllerId(), game)
-                                .stream()
-                                .map(game::getPlayer)
-                                .map(Player::getGraveyard)
-                                .map(gy -> gy.getCards(StaticFilters.FILTER_CARD_CREATURE, game))
-                                .flatMap(Collection::stream)
-                                .collect(Collectors.toSet()),
-                        Zone.BATTLEFIELD, source, game
-                );
+        if (player == null) {
+            return false;
+        }
+        Set<Card> cards = game.getState()
+                .getPlayersInRange(source.getControllerId(), game)
+                .stream()
+                .map(game::getPlayer)
+                .map(Player::getGraveyard)
+                .map(gy -> gy.getCards(StaticFilters.FILTER_CARD_CREATURE, game))
+                .flatMap(Collection::stream)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        return player.moveCards(cards, Zone.BATTLEFIELD, source, game);
     }
 }
 

@@ -21,7 +21,7 @@ import mage.players.Player;
 import mage.target.common.TargetCardInGraveyard;
 import mage.util.CardUtil;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -121,7 +121,7 @@ class WizardsSpellbookEffect extends OneShotEffect {
         if (exile == null || exile.isEmpty()) {
             return true;
         }
-        Set<Card> cards = new HashSet<>();
+        Set<Card> cards = new LinkedHashSet<>();
         for (Card exiledCard : exile.getCards(game)) {
             cards.add(game.copyCard(exiledCard, source, source.getControllerId()));
         }

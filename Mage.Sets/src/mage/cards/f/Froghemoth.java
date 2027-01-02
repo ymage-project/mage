@@ -23,7 +23,7 @@ import mage.players.Player;
 import mage.target.common.TargetCardInGraveyard;
 import mage.target.targetadjustment.DefineByTriggerTargetAdjuster;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -113,7 +113,7 @@ class FroghemothEffect extends OneShotEffect {
         if (controller == null) {
             return false;
         }
-        Set<Card> cardsToExile = new HashSet<>();
+        Set<Card> cardsToExile = new LinkedHashSet<>();
         int numCounters = 0;
         int lifeGain = 0;
         for (UUID cardId : getTargetPointer().getTargets(game, source)) {

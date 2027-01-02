@@ -27,7 +27,8 @@ import mage.target.TargetPermanent;
 import mage.target.targetadjustment.ForEachPlayerTargetsAdjuster;
 import mage.target.targetpointer.EachTargetPointer;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -107,16 +108,16 @@ class KingSolomonsFrogsEffect extends OneShotEffect {
                 .stream()
                 .map(game::getPermanent)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
         if (permanents.isEmpty()) {
             return false;
         }
         // controllers must be known before the permanents leave the battlefield
         Map<UUID, UUID> controllers = permanents
                 .stream()
-                .collect(Collectors.toMap(Permanent::getId, Permanent::getControllerId));
+                .collect(Collectors.toMap(Permanent::getId, Permanent::getControllerId, (a, b) -> { throw new IllegalStateException("Duplicate key " + a); }, LinkedHashMap::new));
         player.moveCards(permanents, Zone.EXILED, source, game);
-        Map<UUID, Integer> playerMap = new HashMap<>();
+        Map<UUID, Integer> playerMap = new LinkedHashMap<>();
         for (Map.Entry<UUID, UUID> entry : controllers.entrySet()) {
             if (game.getState().getZone(entry.getKey()) == Zone.EXILED) {
                 playerMap.merge(entry.getValue(), 1, Integer::sum);

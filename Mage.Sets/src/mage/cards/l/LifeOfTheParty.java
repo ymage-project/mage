@@ -28,7 +28,7 @@ import mage.game.Game;
 import mage.game.permanent.Permanent;
 import mage.target.targetpointer.FixedTargets;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -104,7 +104,7 @@ class LifeOfThePartyEffect extends OneShotEffect {
         if (permanent == null) {
             return false;
         }
-        Set<Permanent> permanents = new HashSet<>();
+        Set<Permanent> permanents = new LinkedHashSet<>();
         for (UUID playerId : game.getOpponents(source.getControllerId())) {
             CreateTokenCopyTargetEffect effect = new CreateTokenCopyTargetEffect(playerId);
             effect.setSavedPermanent(permanent);

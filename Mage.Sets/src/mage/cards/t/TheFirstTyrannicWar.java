@@ -23,6 +23,7 @@ import mage.target.common.TargetControlledCreaturePermanent;
 import mage.target.targetpointer.FixedTarget;
 import mage.util.CardUtil;
 
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -171,7 +172,7 @@ class TheFirstTyrannicWarSecondEffect extends OneShotEffect {
                 .map(entry -> CounterType
                         .findByName(entry.getKey())
                         .createInstance(entry.getValue().getCount()))
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
         if (counters.isEmpty()) {
             return false;
         }

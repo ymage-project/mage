@@ -96,7 +96,7 @@ class ChandraHopesBeaconEffect extends OneShotEffect {
                 .map(game::getCard)
                 .filter(card -> card.isInstantOrSorcery(game))
                 .map(MageItem::getId)
-                .collect(Collectors.toSet()));
+                .collect(Collectors.toList()));
         game.addEffect(new ChandraHopesBeaconPlayEffect(instantsOrSorceries, game), source);
         return true;
     }

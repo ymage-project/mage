@@ -16,7 +16,7 @@ import mage.filter.predicate.mageobject.ColorPredicate;
 import mage.game.Game;
 import mage.players.Player;
 import mage.target.common.TargetCardInHand;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -80,7 +80,7 @@ class NoxiousVaporsEffect extends OneShotEffect {
             if (player == null) {
                 continue;
             }
-            Set<Card> chosenCards = new HashSet<>();
+            Set<Card> chosenCards = new LinkedHashSet<>();
             chooseCardForColor(ObjectColor.WHITE, chosenCards, player, game, source);
             chooseCardForColor(ObjectColor.BLUE, chosenCards, player, game, source);
             chooseCardForColor(ObjectColor.BLACK, chosenCards, player, game, source);

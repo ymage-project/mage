@@ -19,7 +19,7 @@ import mage.target.Target;
 import mage.target.common.TargetCreaturePermanentAmount;
 import mage.target.targetadjustment.TargetAdjuster;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -103,7 +103,7 @@ class PolukranosWorldEaterEffect extends OneShotEffect {
     public boolean apply(Game game, Ability source) {
         if (!source.getTargets().isEmpty()) {
             Target multiTarget = source.getTargets().get(0);
-            Set<Permanent> permanents = new HashSet<>();
+            Set<Permanent> permanents = new LinkedHashSet<>();
             for (UUID target : multiTarget.getTargets()) {
                 Permanent permanent = game.getPermanent(target);
                 if (permanent != null) {

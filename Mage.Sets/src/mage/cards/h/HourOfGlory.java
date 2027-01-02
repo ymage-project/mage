@@ -16,7 +16,7 @@ import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.target.common.TargetCreaturePermanent;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -73,7 +73,7 @@ class HourOfGloryEffect extends OneShotEffect {
                     Player targetController = game.getPlayer(targetCreature.getControllerId());
                     if (targetController != null) {
                         targetController.revealCards(sourceObject.getIdName(), targetController.getHand(), game);
-                        Set<Card> toExile = new HashSet<>();
+                        Set<Card> toExile = new LinkedHashSet<>();
                         for (Card card : targetController.getHand().getCards(game)) {
                             if (card.getName().equals(targetCreature.getName())) {
                                 toExile.add(card);

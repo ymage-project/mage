@@ -23,6 +23,7 @@ import mage.target.common.TargetControlledCreaturePermanent;
 import mage.target.targetpointer.FixedTargets;
 import mage.util.functions.EmptyCopyApplier;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -79,7 +80,7 @@ class MarchFromVelisVelEffect extends OneShotEffect {
         }
         Choice choice = new ChoiceImpl(true);
         choice.setMessage("Choose a nonbasic land type");
-        choice.setChoices(SubType.getNonbasicLandTypes().stream().map(SubType::toString).collect(Collectors.toSet()));
+        choice.setChoices(SubType.getNonbasicLandTypes().stream().map(SubType::toString).collect(Collectors.toCollection(LinkedHashSet::new)));
         player.choose(outcome, choice, game);
         SubType subType = SubType.byDescription(choice.getChoice());
         if (subType == null) {

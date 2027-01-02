@@ -28,7 +28,7 @@ import mage.game.Game;
 import mage.players.Player;
 import mage.watchers.common.PermanentsSacrificedWatcher;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -133,7 +133,7 @@ class MagikIllyanaRasputinEffect extends OneShotEffect {
         if (controller == null) {
             return false;
         }
-        Set<Card> cards = new HashSet<>();
+        Set<Card> cards = new LinkedHashSet<>();
         for (Card card : controller.getLibrary().getCards(game)) {
             cards.add(card);
             if (!card.isLand(game)) {

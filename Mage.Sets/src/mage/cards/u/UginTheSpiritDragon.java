@@ -21,7 +21,7 @@ import mage.target.common.TargetAnyTarget;
 import mage.target.common.TargetCardInHand;
 import mage.util.CardUtil;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -90,7 +90,7 @@ class UginTheSpiritDragonEffect2 extends OneShotEffect {
         FilterPermanent filter = new FilterPermanent("permanent with mana value X or less that's one or more colors");
         filter.add(new ManaValuePredicate(ComparisonType.FEWER_THAN, cmc + 1));
         filter.add(Predicates.not(ColorlessPredicate.instance));
-        Set<Card> permanentsToExile = new HashSet<>();
+        Set<Card> permanentsToExile = new LinkedHashSet<>();
         permanentsToExile.addAll(game.getBattlefield().getActivePermanents(filter, source.getControllerId(), source, game));
         controller.moveCards(permanentsToExile, Zone.EXILED, source, game);
         return true;

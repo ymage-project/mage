@@ -18,7 +18,7 @@ import mage.target.common.TargetCreaturePermanent;
 import mage.target.targetpointer.FixedTarget;
 import mage.util.CardUtil;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -65,7 +65,7 @@ class DeclarationInStoneEffect extends OneShotEffect {
         if (controller == null || sourceObject == null || targetPermanent == null) {
             return false;
         }
-        Set<Card> cardsToExile = new HashSet<>();
+        Set<Card> cardsToExile = new LinkedHashSet<>();
         int nonTokenCount = 0;
         if (CardUtil.haveEmptyName(targetPermanent)) { // face down creature
             cardsToExile.add(targetPermanent);

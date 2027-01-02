@@ -1,11 +1,14 @@
 package mage.cards.g;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 import mage.abilities.Ability;
 import mage.abilities.common.PutIntoGraveFromBattlefieldSourceTriggeredAbility;
 import mage.abilities.effects.OneShotEffect;
+import mage.cards.Card;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
 import mage.cards.CardsImpl;
@@ -71,7 +74,8 @@ class GetawayBarrelEffect extends OneShotEffect {
         player.revealCards(source.getSourceObject(game).getIdName(), cards, game);
 
         // Put a random creature card from among them onto the battlefield.
-        CardsImpl creatureCards = new CardsImpl(cards.getCards(game).stream().filter(card -> card.isCreature(game)).collect(Collectors.toSet()));
+        Set<Card> creatures = cards.getCards(game).stream().filter(card -> card.isCreature(game)).collect(Collectors.toCollection(LinkedHashSet::new));
+        CardsImpl creatureCards = new CardsImpl(creatures);
         if (!creatureCards.isEmpty()) {
             CardImpl creature = (CardImpl) creatureCards.getRandom(game);
             if (creature != null) {

@@ -1,6 +1,7 @@
 package mage.cards.s;
 
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -86,7 +87,7 @@ class StewardOfTheHarvestEffect extends ContinuousEffectImpl {
                 .map(card -> card.getAbilities(game))
                 .flatMap(Collection::stream)
                 .filter(Ability::isActivatedAbility)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
         if (abilities.isEmpty()) {
             return false;
         }

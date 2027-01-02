@@ -28,6 +28,7 @@ import mage.players.Player;
 import mage.target.TargetPermanent;
 import mage.target.common.TargetControlledCreaturePermanent;
 
+import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -119,7 +120,7 @@ class SinUnendingCataclysmEffect extends OneShotEffect {
                     .entrySet()
                     .stream()
                     .map(e -> CounterType.findByName(e.getKey()).createInstance(e.getValue().getCount()))
-                    .collect(Collectors.toSet());
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
             for (Counter counter : counters) {
                 count += permanent.removeCounters(counter, source, game);
             }

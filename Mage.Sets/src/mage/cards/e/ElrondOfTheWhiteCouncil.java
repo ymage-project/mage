@@ -25,7 +25,7 @@ import mage.target.targetpointer.TargetPointer;
 import mage.util.CardUtil;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -95,7 +95,7 @@ class ElrondOfWhiteCouncilEffect extends OneShotEffect {
         vote.doVotes(source, game);
 
 
-        Set<Permanent> chosenCreatures = new HashSet<>();
+        Set<Permanent> chosenCreatures = new LinkedHashSet<>();
 
         // For each fellowship vote,
         for (UUID playerId : game.getState().getPlayersInRange(source.getControllerId(), game)) {

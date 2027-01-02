@@ -27,7 +27,7 @@ import mage.target.targetpointer.FixedTargets;
 import mage.util.CardUtil;
 import mage.watchers.common.SpellsCastWatcher;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -141,7 +141,7 @@ class RashmiAndRagavanEffect extends OneShotEffect {
         String exileName = sourceObject.getIdName() + " play on turn " + game.getState().getTurnNum()
                 + " for " + controller.getName();
         game.getExile().createZone(exileId, exileName).setCleanupOnEndTurn(true);
-        Set<Card> cards = new HashSet<>();
+        Set<Card> cards = new LinkedHashSet<>();
         cards.add(card);
         if (card == null || !controller.moveCardsToExile(cards, source, game, true, exileId, exileName)) {
             return false;

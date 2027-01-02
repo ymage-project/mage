@@ -14,7 +14,7 @@ import mage.constants.Zone;
 import mage.game.Game;
 import mage.players.Player;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -64,14 +64,14 @@ class StingingStudyEffect extends OneShotEffect {
         if (player == null) {
             return false;
         }
-        Set<Integer> manaValues = new HashSet<>();
+        Set<Integer> manaValues = new LinkedHashSet<>();
         for (Card commander : game.getCommanderCardsFromAnyZones(player, CommanderCardType.ANY, Zone.BATTLEFIELD, Zone.COMMAND)) {
             manaValues.add(commander.getManaValue());
         }
         int chosenValue;
         if (manaValues.size() > 1) {
             Choice choice = new ChoiceImpl(true);
-            choice.setChoices(manaValues.stream().map(x -> "" + x).collect(Collectors.toSet()));
+            choice.setChoices(manaValues.stream().sorted().map(x -> "" + x).collect(Collectors.toCollection(LinkedHashSet::new)));
             player.choose(outcome, choice, game);
             chosenValue = Integer.parseInt(choice.getChoice());
         } else {

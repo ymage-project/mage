@@ -13,7 +13,7 @@ import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.target.TargetPermanent;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -60,7 +60,7 @@ class PlanetaryAnnihilationEffect extends OneShotEffect {
 
     @Override
     public boolean apply(Game game, Ability source) {
-        Set<Permanent> toSave = new HashSet<>();
+        Set<Permanent> toSave = new LinkedHashSet<>();
         for (UUID playerId : game.getState().getPlayersInRange(source.getControllerId(), game)) {
             Player player = game.getPlayer(playerId);
             if (player == null || game.getBattlefield().count(
@@ -79,7 +79,7 @@ class PlanetaryAnnihilationEffect extends OneShotEffect {
                     .stream()
                     .map(game::getPermanent)
                     .filter(Objects::nonNull)
-                    .collect(Collectors.toSet()));
+                    .collect(Collectors.toCollection(LinkedHashSet::new)));
         }
         for (Permanent permanent : game.getBattlefield().getActivePermanents(
                 StaticFilters.FILTER_LAND, source.getControllerId(), source, game

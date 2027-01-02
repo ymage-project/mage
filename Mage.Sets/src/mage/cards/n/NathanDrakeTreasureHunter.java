@@ -18,7 +18,9 @@ import mage.target.TargetCard;
 import mage.target.common.TargetCardInExile;
 import mage.util.CardUtil;
 
+import java.util.LinkedHashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -112,7 +114,7 @@ class NathanDrakeTreasureHunterCastEffect extends OneShotEffect {
         if (player == null) {
             return false;
         }
-        Cards cards = new CardsImpl(game
+        Set<Card> topCards = game
                 .getState()
                 .getPlayersInRange(source.getControllerId(), game)
                 .stream()
@@ -120,7 +122,8 @@ class NathanDrakeTreasureHunterCastEffect extends OneShotEffect {
                 .filter(Objects::nonNull)
                 .map(Player::getLibrary)
                 .map(library -> library.getFromTop(game))
-                .collect(Collectors.toSet()));
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Cards cards = new CardsImpl(topCards);
         if (cards.isEmpty()) {
             return false;
         }

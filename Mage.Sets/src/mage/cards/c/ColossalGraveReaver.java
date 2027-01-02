@@ -23,6 +23,7 @@ import mage.target.TargetCard;
 import mage.target.targetpointer.FixedTargets;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -147,7 +148,7 @@ class ColossalGraveReaverTriggeredAbility extends TriggeredAbilityImpl implement
                 .map(ZoneChangeEvent::getTargetId)
                 .map(game::getCard)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
         if (set.isEmpty()) {
             return false;
         }

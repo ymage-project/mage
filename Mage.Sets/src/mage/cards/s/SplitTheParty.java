@@ -16,7 +16,7 @@ import mage.players.Player;
 import mage.target.TargetPermanent;
 import mage.target.TargetPlayer;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -73,7 +73,7 @@ class SplitThePartyEffect extends OneShotEffect {
             filter.add(new ControllerIdPredicate(targetPlayer.getId()));
             TargetPermanent target = new TargetPermanent(halfCreatures, halfCreatures, filter, true);
             if (controller.chooseTarget(outcome, target, source, game)) {
-                Set<Card> cardsToHand = new HashSet<>();
+                Set<Card> cardsToHand = new LinkedHashSet<>();
                 for (UUID creatureId : target.getTargets()) {
                     Card card = game.getPermanent(creatureId);
                     if (card != null) {

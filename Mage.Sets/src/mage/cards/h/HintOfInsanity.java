@@ -3,6 +3,7 @@ package mage.cards.h;
 import mage.MageObject;
 import mage.abilities.Ability;
 import mage.abilities.effects.OneShotEffect;
+import mage.cards.Card;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
 import mage.cards.Cards;
@@ -15,8 +16,10 @@ import mage.target.TargetPlayer;
 import mage.util.CardUtil;
 
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -72,15 +75,14 @@ class HintOfInsanityEffect extends OneShotEffect {
                 .stream()
                 .map(MageObject::getName)
                 .forEach(s -> nameCounts.compute(s, CardUtil::setOrIncrementValue));
-        Cards cards = new CardsImpl(
-                player.getHand()
-                        .getCards(game)
-                        .stream()
-                        .filter(Objects::nonNull)
-                        .filter(card -> !card.isLand(game))
-                        .filter(card -> nameCounts.getOrDefault(card.getName(), 0) > 1)
-                        .collect(Collectors.toSet())
-        );
+        Set<Card> cardsToDiscard = player.getHand()
+                .getCards(game)
+                .stream()
+                .filter(Objects::nonNull)
+                .filter(card -> !card.isLand(game))
+                .filter(card -> nameCounts.getOrDefault(card.getName(), 0) > 1)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Cards cards = new CardsImpl(cardsToDiscard);
         player.discard(cards, false, source, game);
         return true;
     }

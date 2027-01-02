@@ -88,8 +88,8 @@ class AvenCourierEffect extends OneShotEffect {
                 .map(p -> p.getCounters(game))
                 .map(HashMap::keySet)
                 .flatMap(Collection::stream)
-                .distinct()
-                .collect(Collectors.toSet());
+                .sorted()
+                .collect(Collectors.toCollection(LinkedHashSet::new));
         String counterType;
         switch (counterTypes.size()) {
             case 0:

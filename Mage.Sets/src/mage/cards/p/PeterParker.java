@@ -23,7 +23,7 @@ import mage.game.permanent.token.Spider21Token;
 import mage.game.stack.Spell;
 import mage.players.Player;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -100,7 +100,7 @@ class AmazingSpiderManEffect extends ContinuousEffectImpl {
         if (controller == null) {
             return false;
         }
-        Set<Card> cardsToGainAbility = new HashSet<>();
+        Set<Card> cardsToGainAbility = new LinkedHashSet<>();
         cardsToGainAbility.addAll(controller.getHand().getCards(filter, game));
         cardsToGainAbility.addAll(controller.getGraveyard().getCards(filter, game));
         controller.getLibrary().getCards(game).stream()

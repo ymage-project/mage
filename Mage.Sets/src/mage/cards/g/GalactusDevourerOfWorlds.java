@@ -28,6 +28,7 @@ import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.target.TargetPermanent;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -140,6 +141,6 @@ class GalactusDevourerOfWorldsEffect extends RequirementEffect {
                 .stream()
                 .filter(opponent -> opponent.getLife() == mostLife)
                 .map(Player::getId)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 }

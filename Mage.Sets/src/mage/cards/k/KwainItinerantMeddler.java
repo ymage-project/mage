@@ -14,7 +14,7 @@ import mage.constants.SuperType;
 import mage.game.Game;
 import mage.players.Player;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -64,7 +64,7 @@ class KwainItinerantMeddlerEffect extends OneShotEffect {
 
     @Override
     public boolean apply(Game game, Ability source) {
-        Set<Player> players = new HashSet<>();
+        Set<Player> players = new LinkedHashSet<>();
         for (UUID playerId : game.getState().getPlayersInRange(source.getControllerId(), game)) {
             Player player = game.getPlayer(playerId);
             if (player != null

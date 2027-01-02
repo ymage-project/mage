@@ -11,10 +11,12 @@ import mage.filter.FilterPermanent;
 import mage.filter.common.FilterCreaturePermanent;
 import mage.filter.predicate.mageobject.ManaValueParityPredicate;
 import mage.game.Game;
+import mage.game.permanent.Permanent;
 import mage.players.Player;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * @author TheElk801
@@ -72,10 +74,9 @@ class ExtinctionEventEffect extends OneShotEffect {
                 outcome, "Odd or even?", null,
                 "Odd", "Even", source, game
         ) ? oddFilter : evenFilter;
-        return player.moveCards(
-                game.getBattlefield().getActivePermanents(
-                        filter, source.getControllerId(), source, game
-                ).stream().collect(Collectors.toSet()), Zone.EXILED, source, game
-        );
+        Set<Permanent> toExile = new LinkedHashSet<>(game.getBattlefield().getActivePermanents(
+                filter, source.getControllerId(), source, game
+        ));
+        return player.moveCards(toExile, Zone.EXILED, source, game);
     }
 }

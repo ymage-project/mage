@@ -20,7 +20,7 @@ import mage.target.common.TargetCardInOpponentsGraveyard;
 import mage.target.common.TargetCardInYourGraveyard;
 import mage.target.targetadjustment.TargetAdjuster;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -101,7 +101,7 @@ class GethsSummonsEffect extends OneShotEffect {
         if (controller == null) {
             return false;
         }
-        Set<Card> cardsToBattlefield = new HashSet<>();
+        Set<Card> cardsToBattlefield = new LinkedHashSet<>();
         for (Target target : source.getTargets()) {
             if (target instanceof TargetCardInYourGraveyard || target instanceof TargetCardInOpponentsGraveyard) {
                 Card targetCard = game.getCard(target.getFirstTarget());

@@ -19,6 +19,7 @@ import mage.game.Game;
 import mage.game.events.GameEvent;
 import mage.players.Player;
 
+import java.util.LinkedHashSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -110,7 +111,7 @@ class GhostArkEffect extends ContinuousEffectImpl {
                 player.getGraveyard()
                         .getCards(filter, game)
                         .stream().map(card -> new MageObjectReference(card, game))
-                        .collect(Collectors.toSet())
+                        .collect(Collectors.toCollection(LinkedHashSet::new))
         );
     }
 

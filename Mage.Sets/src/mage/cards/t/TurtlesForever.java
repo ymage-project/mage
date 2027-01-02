@@ -1,6 +1,6 @@
 package mage.cards.t;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -107,8 +107,8 @@ class TurtlesForeverEffect extends OneShotEffect {
                         Card card = game.getCard(id);
                         Set<Card> disallowedCards = this.getTargets().stream()
                                 .map(game::getCard)
-                                .collect(Collectors.toSet());
-                        Set<Card> checkList = new HashSet<>();
+                                .collect(Collectors.toCollection(LinkedHashSet::new));
+                        Set<Card> checkList = new LinkedHashSet<>();
                         checkList.addAll(disallowedCards);
                         checkList.addAll(cards.getCards(game));
                         return isValidSideboardTarget(card, checkList);

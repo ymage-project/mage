@@ -25,7 +25,7 @@ import mage.target.targetpointer.FixedTarget;
 import mage.target.targetpointer.FixedTargets;
 import mage.util.CardUtil;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -142,7 +142,7 @@ class FlameshapeEffect extends OneShotEffect {
                         ? "Flameshape"
                         : sourceObject.getIdName();
 
-        Set<Card> exiledCards = new HashSet<>();
+        Set<Card> exiledCards = new LinkedHashSet<>();
 
         for (Card card : cards.getCards(game)) {
 

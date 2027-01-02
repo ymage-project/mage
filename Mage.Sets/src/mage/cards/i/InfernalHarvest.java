@@ -7,6 +7,7 @@ import mage.abilities.costs.VariableCostImpl;
 import mage.abilities.costs.VariableCostType;
 import mage.abilities.dynamicvalue.common.GetXValue;
 import mage.abilities.effects.common.DamageMultiEffect;
+import mage.cards.Card;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
 import mage.constants.CardType;
@@ -21,7 +22,9 @@ import mage.target.common.TargetControlledPermanent;
 import mage.target.common.TargetCreaturePermanentAmount;
 
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -109,15 +112,13 @@ class InfernalHarvestAdditionalCost extends VariableCostImpl {
             if (player == null || !this.getTargets().choose(Outcome.ReturnToHand, controllerId, source.getSourceId(), source, game)) {
                 return false;
             }
-            return paid = player.moveCards(
-                    this.getTargets().stream()
-                            .map(Target::getTargets)
-                            .flatMap(Collection::stream)
-                            .map(game::getCard)
-                            .filter(Objects::nonNull)
-                            .collect(Collectors.toSet()),
-                    Zone.HAND, ability, game
-            );
+            Set<Card> cardsToReturn = this.getTargets().stream()
+                    .map(Target::getTargets)
+                    .flatMap(Collection::stream)
+                    .map(game::getCard)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
+            return paid = player.moveCards(cardsToReturn, Zone.HAND, ability, game);
         }
 
         @Override

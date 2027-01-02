@@ -83,10 +83,11 @@ class DisorderInTheCourtEffect extends OneShotEffect {
         new InvestigateEffect(GetXValue.instance).apply(game, source);
         if (!toExile.isEmpty()) {
             Effect effect = new ReturnToBattlefieldUnderOwnerControlTargetEffect(true, true);
-            effect.setTargetPointer(new FixedTargets(toExile
+            Set<Card> cardsToReturn = toExile
                     .stream()
                     .map(Card::getMainCard)
-                    .collect(Collectors.toSet()), game));
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
+            effect.setTargetPointer(new FixedTargets(cardsToReturn, game));
             game.addDelayedTriggeredAbility(new AtTheBeginOfNextEndStepDelayedTriggeredAbility(effect), source);
         }
         return true;

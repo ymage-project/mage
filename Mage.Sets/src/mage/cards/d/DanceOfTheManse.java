@@ -5,6 +5,7 @@ import mage.abilities.effects.ContinuousEffect;
 import mage.abilities.effects.OneShotEffect;
 import mage.abilities.effects.common.continuous.AddCardTypeTargetEffect;
 import mage.abilities.effects.common.continuous.SetBasePowerToughnessTargetEffect;
+import mage.cards.Card;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
 import mage.cards.Cards;
@@ -22,7 +23,9 @@ import mage.target.targetpointer.FixedTarget;
 import mage.util.CardUtil;
 
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -94,14 +97,15 @@ class DanceOfTheManseEffect extends OneShotEffect {
         if (player == null) {
             return false;
         }
-        Cards cards = new CardsImpl(source
+        Set<Card> targetCards = source
                 .getTargets()
                 .stream()
                 .map(Target::getTargets)
                 .flatMap(Collection::stream)
                 .map(game::getCard)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toSet()));
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Cards cards = new CardsImpl(targetCards);
         player.moveCards(cards, Zone.BATTLEFIELD, source, game);
         if (CardUtil.getSourceCostsTag(game, source, "X", 0) < 6) {
             return true;
