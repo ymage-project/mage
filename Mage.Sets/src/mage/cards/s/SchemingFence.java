@@ -88,7 +88,10 @@ class SchemingFenceChooseEffect extends OneShotEffect {
             return true;
         }
         game.getState().setValue(
-                schemingFencePermanent.getId() + "_chosenPermanent",
+                CardUtil.getObjectZoneString(
+                        "_chosenPermanent", schemingFencePermanent.getId(), game,
+                        schemingFencePermanent.getZoneChangeCounter(game) + 1, false
+                ),
                 new MageObjectReference(chosenPermanent, game)
         );
         schemingFencePermanent.addInfo(
@@ -129,7 +132,9 @@ class SchemingFenceDisableEffect extends ContinuousRuleModifyingEffectImpl {
             return false;
         }
 
-        MageObjectReference chosenPermanentMOR = (MageObjectReference) game.getState().getValue(sourcePermanent.getId() + "_chosenPermanent");
+        MageObjectReference chosenPermanentMOR = (MageObjectReference) game.getState().getValue(
+                CardUtil.getObjectZoneString("_chosenPermanent", sourcePermanent, game)
+        );
         if (chosenPermanentMOR == null) {
             return false;
         }
@@ -166,7 +171,9 @@ class SchemingFenceGainEffect extends ContinuousEffectImpl {
             return false;
         }
 
-        MageObjectReference chosenPermanentMOR = (MageObjectReference) game.getState().getValue(source.getSourceId() + "_chosenPermanent");
+        MageObjectReference chosenPermanentMOR = (MageObjectReference) game.getState().getValue(
+                CardUtil.getObjectZoneString("_chosenPermanent", permanent, game)
+        );
         if (chosenPermanentMOR == null) {
             return false;
         }
@@ -182,7 +189,7 @@ class SchemingFenceGainEffect extends ContinuousEffectImpl {
         for (Ability ability : chosenPermanent.getAbilities(game).getActivatedAbilities(Zone.ALL)) {
             if (!(ability instanceof LoyaltyAbility)) {
                 Ability copied = ability.copy();
-                ability.getEffects().setValue("schemingFence", source.getSourceId());
+                copied.getEffects().setValue("schemingFence", source.getSourceId());
                 permanent.addAbility(copied, source.getSourceId(), game, true);
             }
         }
