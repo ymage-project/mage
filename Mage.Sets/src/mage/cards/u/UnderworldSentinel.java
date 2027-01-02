@@ -15,6 +15,7 @@ import mage.constants.Zone;
 import mage.filter.StaticFilters;
 import mage.game.ExileZone;
 import mage.game.Game;
+import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.target.common.TargetCardInYourGraveyard;
 import mage.util.CardUtil;
@@ -75,9 +76,11 @@ class UnderworldSentinelEffect extends OneShotEffect {
         if (controller == null) {
             return false;
         }
-        ExileZone exileZone = game.getExile().getExileZone(
-                CardUtil.getExileZoneId(game, source.getSourceId(), source.getStackMomentSourceZCC())
-        );
+        Permanent permanentLeftBattlefield = (Permanent) getValue("permanentLeftBattlefield");
+        UUID exileId = permanentLeftBattlefield != null
+                ? CardUtil.getExileZoneId(game, source.getSourceId(), permanentLeftBattlefield.getZoneChangeCounter(game))
+                : CardUtil.getExileZoneId(game, source.getSourceId(), source.getStackMomentSourceZCC());
+        ExileZone exileZone = game.getExile().getExileZone(exileId);
         return exileZone != null && controller.moveCards(exileZone, Zone.BATTLEFIELD, source, game);
     }
 }
