@@ -10,15 +10,17 @@ import mage.abilities.effects.OneShotEffect;
 import mage.abilities.effects.common.ExileTargetEffect;
 import mage.abilities.effects.common.ReturnFromGraveyardToBattlefieldWithCounterTargetEffect;
 import mage.abilities.effects.common.continuous.GainAbilityTargetEffect;
-import mage.abilities.keyword.HasteAbility;
-import mage.constants.ComparisonType;
-import mage.constants.Outcome;
-import mage.constants.SubType;
-import mage.abilities.keyword.MenaceAbility;
 import mage.abilities.keyword.DeathtouchAbility;
+import mage.abilities.keyword.HasteAbility;
+import mage.abilities.keyword.MenaceAbility;
+import mage.cards.Card;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
 import mage.constants.CardType;
+import mage.constants.ComparisonType;
+import mage.constants.Duration;
+import mage.constants.Outcome;
+import mage.constants.SubType;
 import mage.constants.TargetController;
 import mage.counters.CounterType;
 import mage.filter.common.FilterCreatureCard;
@@ -27,10 +29,11 @@ import mage.game.Game;
 import mage.game.permanent.Permanent;
 import mage.target.common.TargetCardInGraveyard;
 import mage.target.targetpointer.FixedTarget;
+import mage.util.CardUtil;
 
 /**
  *
- * @author anonymous
+ * @author anonymous, JayDi85
  */
 public final class CoalstokeGearhulk extends CardImpl {
     private static final FilterCreatureCard filter = new FilterCreatureCard("creature card with mana value 4 or less from a graveyard");
@@ -38,6 +41,7 @@ public final class CoalstokeGearhulk extends CardImpl {
     static {
         filter.add(new ManaValuePredicate(ComparisonType.FEWER_THAN, 5));
     }
+
     public CoalstokeGearhulk(UUID ownerId, CardSetInfo setInfo) {
         super(ownerId, setInfo, new CardType[]{CardType.ARTIFACT, CardType.CREATURE}, "{1}{B}{B}{R}{R}");
 
@@ -51,18 +55,9 @@ public final class CoalstokeGearhulk extends CardImpl {
         // Deathtouch
         this.addAbility(DeathtouchAbility.getInstance());
 
-        // When this creature enters, put target creature card with mana value 4 or less from a graveyard onto the battlefield under your control with a finality counter on it. That creature gains menace, deathtouch, and haste. At the beginnning of your next end step, exile that creature.
-        Ability ability = new EntersBattlefieldTriggeredAbility(new ReturnFromGraveyardToBattlefieldWithCounterTargetEffect(CounterType.FINALITY.createInstance()))
-                              .setTriggerPhrase("When this creature enters, ");
-        ability.addEffect(new GainAbilityTargetEffect(new MenaceAbility())
-                              .setText("That creature gains menace"));
-        ability.addEffect(new GainAbilityTargetEffect(DeathtouchAbility.getInstance())
-                              .setText("deathtouch")
-                              .concatBy(","));
-        ability.addEffect(new GainAbilityTargetEffect(HasteAbility.getInstance())
-                              .setText("haste")
-                              .concatBy(", and"));
-        ability.addEffect(new CoalstokeGearhulkEffect());
+        // When this creature enters, put target creature card with mana value 4 or less from a graveyard onto the battlefield under your control with a finality counter on it. That creature gains menace, deathtouch, and haste. At the beginning of your next end step, exile that creature.
+        Ability ability = new EntersBattlefieldTriggeredAbility(new CoalstokeGearhulkEffect())
+                .setTriggerPhrase("When this creature enters, ");
         ability.addTarget(new TargetCardInGraveyard(filter));
         this.addAbility(ability);
     }
@@ -78,12 +73,15 @@ public final class CoalstokeGearhulk extends CardImpl {
 }
 
 class CoalstokeGearhulkEffect extends OneShotEffect {
-    public CoalstokeGearhulkEffect() {
-        super(Outcome.Benefit);
-        this.staticText = "At the beginning of your next end step, exile that creature.";
+
+    CoalstokeGearhulkEffect() {
+        super(Outcome.PutCreatureInPlay);
+        this.staticText = "put target creature card with mana value 4 or less from a graveyard onto the battlefield "
+                + "under your control with a finality counter on it. That creature gains menace, deathtouch, and haste. "
+                + "At the beginning of your next end step, exile that creature";
     }
 
-    public CoalstokeGearhulkEffect(final CoalstokeGearhulkEffect effect) {
+    private CoalstokeGearhulkEffect(final CoalstokeGearhulkEffect effect) {
         super(effect);
     }
 
@@ -94,14 +92,32 @@ class CoalstokeGearhulkEffect extends OneShotEffect {
 
     @Override
     public boolean apply(Game game, Ability source) {
-        Permanent permanent = game.getPermanent(source.getFirstTarget());
-        if (permanent == null) {
+        Card card = game.getCard(getTargetPointer().getFirst(game, source));
+        if (card == null) {
             return false;
         }
-        ExileTargetEffect exileEffect = new ExileTargetEffect("At the beginning of your next end step, exile " + permanent.getLogName());
-        exileEffect.setTargetPointer(new FixedTarget(permanent, game));
-        DelayedTriggeredAbility delayedAbility = new AtTheBeginOfNextEndStepDelayedTriggeredAbility(exileEffect, TargetController.YOU);
-        game.addDelayedTriggeredAbility(delayedAbility, source);
+        OneShotEffect returnEffect = new ReturnFromGraveyardToBattlefieldWithCounterTargetEffect(
+                CounterType.FINALITY.createInstance()
+        );
+        returnEffect.setTargetPointer(new FixedTarget(card, game));
+        returnEffect.apply(game, source);
+        game.processAction();
+        Permanent permanent = CardUtil.getPermanentFromCardPutToBattlefield(card, game);
+        if (permanent != null) {
+            FixedTarget fixedTarget = new FixedTarget(permanent, game);
+            game.addEffect(new GainAbilityTargetEffect(new MenaceAbility(false), Duration.Custom)
+                    .setTargetPointer(fixedTarget.copy()), source);
+            game.addEffect(new GainAbilityTargetEffect(DeathtouchAbility.getInstance(), Duration.Custom)
+                    .setTargetPointer(fixedTarget.copy()), source);
+            game.addEffect(new GainAbilityTargetEffect(HasteAbility.getInstance(), Duration.Custom)
+                    .setTargetPointer(fixedTarget.copy()), source);
+            ExileTargetEffect exileEffect = new ExileTargetEffect("exile " + permanent.getLogName());
+            exileEffect.setTargetPointer(fixedTarget.copy());
+            DelayedTriggeredAbility delayedAbility = new AtTheBeginOfNextEndStepDelayedTriggeredAbility(
+                    exileEffect, TargetController.YOU
+            );
+            game.addDelayedTriggeredAbility(delayedAbility, source);
+        }
         return true;
     }
 }
