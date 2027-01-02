@@ -113,7 +113,10 @@ public class WishEffect extends OneShotEffect {
         }
         if (alsoFromExile) {
             for (Card exileCard : exile) {
-                if (exileCard.isOwnedBy(source.getControllerId()) && filter.match(exileCard, game)) {
+                // 406.3a. A card exiled face down has no characteristics, ...
+                if (exileCard.isOwnedBy(source.getControllerId())
+                        && !exileCard.isFaceDown(game)
+                        && filter.match(exileCard, game)) {
                     filteredCards.add(exileCard);
                 }
             }
