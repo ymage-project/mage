@@ -1,23 +1,23 @@
 package mage.cards.h;
 
+import java.util.List;
 import java.util.UUID;
 import mage.MageInt;
 import mage.abilities.Ability;
 import mage.abilities.common.DiesSourceTriggeredAbility;
 import mage.abilities.effects.OneShotEffect;
-import mage.abilities.effects.common.ReturnFromGraveyardToBattlefieldWithCounterTargetEffect;
+import mage.abilities.effects.common.ReturnToBattlefieldUnderOwnerControlWithCounterTargetEffect;
 import mage.abilities.effects.common.continuous.GainAbilityTargetEffect;
 import mage.abilities.effects.common.continuous.LoseAllAbilitiesTargetEffect;
-import mage.constants.SubType;
-import mage.constants.SuperType;
 import mage.abilities.keyword.HasteAbility;
-import mage.cards.Card;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
 import mage.constants.CardType;
 import mage.constants.Duration;
 import mage.constants.Outcome;
-import mage.constants.Zone;
+import mage.constants.SetTargetPointer;
+import mage.constants.SubType;
+import mage.constants.SuperType;
 import mage.counters.CounterType;
 import mage.game.Game;
 import mage.game.permanent.Permanent;
@@ -26,13 +26,13 @@ import mage.util.CardUtil;
 
 /**
  *
- * @author nandmp
+ * @author nandmp, JayDi85
  */
 public final class HellcatUndyingVigilante extends CardImpl {
 
     public HellcatUndyingVigilante(UUID ownerId, CardSetInfo setInfo) {
         super(ownerId, setInfo, new CardType[]{CardType.CREATURE}, "{G}{G}");
-        
+
         this.supertype.add(SuperType.LEGENDARY);
         this.subtype.add(SubType.HUMAN);
         this.subtype.add(SubType.HERO);
@@ -43,7 +43,9 @@ public final class HellcatUndyingVigilante extends CardImpl {
         this.addAbility(HasteAbility.getInstance());
 
         // When Hellcat dies, return her to the battlefield under her owner's control with a +1/+1 counter on her. She loses all abilities and gains haste.
-        this.addAbility(new DiesSourceTriggeredAbility(new HellcatUndyingVigilanteReturnEffect()));
+        this.addAbility(new DiesSourceTriggeredAbility(
+                new HellcatUndyingVigilanteReturnEffect(), false, SetTargetPointer.CARD
+        ));
     }
 
     private HellcatUndyingVigilante(final HellcatUndyingVigilante card) {
@@ -75,30 +77,26 @@ class HellcatUndyingVigilanteReturnEffect extends OneShotEffect {
 
     @Override
     public boolean apply(Game game, Ability source) {
-        if (game.getState().getZone(source.getSourceId()) != Zone.GRAVEYARD) {
+        List<UUID> targets = getTargetPointer().getTargets(game, source);
+        if (targets.isEmpty()) {
             return false;
         }
-        Card card = game.getCard(source.getSourceId());
-        if (card == null) {
-            return false;
-        }
-        OneShotEffect effect = new ReturnFromGraveyardToBattlefieldWithCounterTargetEffect(
+        OneShotEffect returnEffect = new ReturnToBattlefieldUnderOwnerControlWithCounterTargetEffect(
                 CounterType.P1P1.createInstance()
         );
-        effect.setTargetPointer(new FixedTarget(card, game));
-        if (!effect.apply(game, source)) {
-            return false;
-        }
+        returnEffect.setTargetPointer(getTargetPointer().copy());
+        returnEffect.apply(game, source);
         game.processAction();
-        Permanent permanent = CardUtil.getPermanentFromCardPutToBattlefield(card, game);
-        if (permanent == null) {
-            return false;
+        for (UUID cardId : targets) {
+            Permanent permanent = CardUtil.getPermanentFromCardPutToBattlefield(game.getCard(cardId), game);
+            if (permanent != null) {
+                FixedTarget fixedTarget = new FixedTarget(permanent, game);
+                game.addEffect(new LoseAllAbilitiesTargetEffect(Duration.Custom)
+                        .setTargetPointer(fixedTarget), source);
+                game.addEffect(new GainAbilityTargetEffect(HasteAbility.getInstance(), Duration.Custom)
+                        .setTargetPointer(fixedTarget), source);
+            }
         }
-        FixedTarget fixedTarget = new FixedTarget(permanent, game);
-        game.addEffect(new LoseAllAbilitiesTargetEffect(Duration.Custom)
-                .setTargetPointer(fixedTarget), source);
-        game.addEffect(new GainAbilityTargetEffect(HasteAbility.getInstance(), Duration.Custom)
-                .setTargetPointer(fixedTarget), source);
         return true;
     }
 }
