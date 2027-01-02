@@ -83,7 +83,9 @@ class KayaTheInexorableEmblemEffect extends OneShotEffect {
         zoneChoice.setMessage("Cast a legendary spell from hand, graveyard, or exile");
         zoneChoice.setChoices(choices);
         zoneChoice.clearChoice();
-        player.choose(Outcome.PlayForFree, zoneChoice, game);
+        if (!player.choose(Outcome.PlayForFree, zoneChoice, game) || zoneChoice.getChoice() == null) {
+            return false;
+        }
         Cards cards = new CardsImpl();
         switch (zoneChoice.getChoice()) {
             case "Hand":
