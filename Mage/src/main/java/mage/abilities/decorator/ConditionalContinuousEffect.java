@@ -50,10 +50,14 @@ public class ConditionalContinuousEffect extends ContinuousEffectImpl {
             throw new IllegalArgumentException("ConditionalContinuousEffect supports only " + needType + " but found " + effect.getEffectType().toString());
         }
         if (otherwiseEffect != null && otherwiseEffect.getEffectType() != needType) {
-            throw new IllegalArgumentException("ConditionalContinuousEffect supports only " + needType.toString() + " but found " + effect.getEffectType().toString());
+            throw new IllegalArgumentException("ConditionalContinuousEffect supports only " + needType.toString() + " but found " + otherwiseEffect.getEffectType().toString());
         }
         if (otherwiseEffect != null && effect.getEffectType() != otherwiseEffect.getEffectType()) {
             throw new IllegalArgumentException("ConditionalContinuousEffect must be same but found " + effect.getEffectType().toString() + " and " + otherwiseEffect.getEffectType().toString());
+        }
+        if (otherwiseEffect != null && effect.getDuration() != otherwiseEffect.getDuration()) {
+            throw new IllegalArgumentException("ConditionalContinuousEffect must use the same duration for both effects, but found "
+                    + effect.getDuration() + " and " + otherwiseEffect.getDuration());
         }
     }
 
