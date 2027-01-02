@@ -72,19 +72,23 @@ class BindTheMonsterEffect extends OneShotEffect {
     }
 
     @Override
-    public boolean apply (Game game, Ability source) {
+    public boolean apply(Game game, Ability source) {
         Permanent attachment = source.getSourcePermanentOrLKI(game);
-        if (attachment != null) {
-            Permanent creature = game.getPermanent(attachment.getAttachedTo());
-            if (creature != null) {
-                creature.tap(source, game);
-                Player player = game.getPlayer(source.getControllerId());
-                if (player != null) {
-                    player.damage(creature.getPower().getValue(), creature.getId(), source, game);
-                }
-                return true;
-            }
+        if (attachment == null) {
+            return false;
         }
-        return false;
+        Permanent creature = game.getPermanentOrLKIBattlefield(attachment.getAttachedTo());
+        if (creature == null) {
+            return false;
+        }
+        Permanent currentCreature = game.getPermanent(attachment.getAttachedTo());
+        if (currentCreature != null) {
+            currentCreature.tap(source, game);
+        }
+        Player player = game.getPlayer(source.getControllerId());
+        if (player != null) {
+            player.damage(creature.getPower().getValue(), creature.getId(), source, game);
+        }
+        return true;
     }
 }
