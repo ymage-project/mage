@@ -20,6 +20,9 @@ import mage.game.Game;
 import mage.game.events.GameEvent;
 import mage.game.events.ZoneChangeBatchEvent;
 import mage.game.events.ZoneChangeEvent;
+import mage.game.permanent.Permanent;
+import mage.game.permanent.PermanentToken;
+import mage.util.CardUtil;
 
 import java.util.UUID;
 
@@ -88,7 +91,17 @@ class KetramoseTriggeredAbility extends TriggeredAbilityImpl implements BatchTri
         if (event.getToZone() != Zone.EXILED) {
             return false;
         }
-        return event.getFromZone() == Zone.GRAVEYARD || event.getFromZone() == Zone.BATTLEFIELD;
+        if (event.getFromZone() == Zone.GRAVEYARD) {
+            return true;
+        }
+        if (event.getFromZone() == Zone.BATTLEFIELD) {
+            Permanent permanent = event.getTarget();
+            return permanent != null
+                    && CardUtil.getAllCardsFromPermanentLeftBattlefield(permanent, game)
+                    .stream()
+                    .anyMatch(card -> !(card instanceof PermanentToken) && !card.isCopy());
+        }
+        return false;
     }
 
     @Override
