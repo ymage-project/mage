@@ -20,6 +20,7 @@ import mage.target.Target;
 import mage.target.common.TargetCardInYourGraveyard;
 import mage.target.targetadjustment.TargetAdjuster;
 import mage.target.targetpointer.FixedTarget;
+import mage.util.CardUtil;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -145,7 +146,13 @@ class FinaleOfPromiseEffect extends OneShotEffect {
             for (UUID id : cardsToCast) {
                 Card card = game.getCard(id);
                 if (card != null) {
-                    Spell spell = game.getStack().getSpell(card.getId());
+                    Spell spell = null;
+                    for (UUID partId : CardUtil.getObjectParts(card)) {
+                        spell = game.getStack().getSpell(partId, false);
+                        if (spell != null) {
+                            break;
+                        }
+                    }
                     if (spell != null) {
                         spell.createCopyOnStack(game, source, controller.getId(), true, 2);
                     }
