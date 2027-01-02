@@ -1,6 +1,5 @@
 package mage.cards.l;
 
-import java.util.List;
 import java.util.UUID;
 
 import mage.abilities.Ability;
@@ -17,17 +16,15 @@ import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.target.TargetPermanent;
 import mage.target.common.TargetCardInYourGraveyard;
-import mage.target.targetpointer.EachTargetPointer;
 
 /**
  *
- * @author androosss
+ * @author androosss, JayDi85
  */
 public final class LieInWait extends CardImpl {
 
     public LieInWait(UUID ownerId, CardSetInfo setInfo) {
         super(ownerId, setInfo, new CardType[]{CardType.SORCERY}, "{B}{G}{U}");
-        
 
         // Return target creature card from your graveyard to your hand. Lie in Wait deals damage equal to that card's power to target creature.
         this.getSpellAbility().addEffect(new LieInWaitTargetEffect());
@@ -43,7 +40,6 @@ public final class LieInWait extends CardImpl {
     public LieInWait copy() {
         return new LieInWait(this);
     }
-
 }
 
 class LieInWaitTargetEffect extends OneShotEffect {
@@ -52,7 +48,6 @@ class LieInWaitTargetEffect extends OneShotEffect {
         super(Outcome.Benefit);
         staticText = "Return target creature card from your graveyard to your hand. "
                 + "{this} deals damage equal to that card's power to target creature";
-        setTargetPointer(new EachTargetPointer());
     }
 
     private LieInWaitTargetEffect(final LieInWaitTargetEffect effect) {
@@ -66,21 +61,17 @@ class LieInWaitTargetEffect extends OneShotEffect {
 
     @Override
     public boolean apply(Game game, Ability source) {
-        List<UUID> targets = getTargetPointer().getTargets(game, source);
-        Card card = game.getCard(targets.get(0));
-        if (card == null) {
-            return false;
-        }
         Player controller = game.getPlayer(source.getControllerId());
-        if (controller == null) {
+        Card card = game.getCard(getTargetPointer().getFirst(game, source));
+        if (controller == null || card == null) {
             return false;
         }
-        boolean result = card.moveToZone(Zone.HAND, source, game,false);
-        if (result && targets.size() >= 2) {
-            int power = card.getPower().getValue();
-            Permanent permanent = game.getPermanent(targets.get(1));
-            permanent.damage(power, source, game);       
+        int power = card.getPower().getValue();
+        controller.moveCards(card, Zone.HAND, source, game);
+        Permanent permanent = game.getPermanent(source.getTargets().get(1).getFirstTarget());
+        if (permanent != null) {
+            permanent.damage(power, source, game);
         }
-        return result;
+        return true;
     }
 }
