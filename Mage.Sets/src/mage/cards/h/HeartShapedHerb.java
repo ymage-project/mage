@@ -11,26 +11,28 @@ import mage.abilities.costs.common.TapSourceCost;
 import mage.abilities.costs.mana.GenericManaCost;
 import mage.abilities.effects.OneShotEffect;
 import mage.abilities.effects.common.BecomesMonarchSourceEffect;
+import mage.abilities.effects.common.ReturnToBattlefieldUnderOwnerControlWithCounterTargetEffect;
 import mage.abilities.effects.PreventionEffectImpl;
 import mage.abilities.hint.common.MonarchHint;
-import mage.cards.Card;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
+import mage.cards.Cards;
+import mage.cards.CardsImpl;
 import mage.constants.CardType;
 import mage.constants.Duration;
 import mage.constants.Outcome;
-import mage.constants.Zone;
 import mage.counters.CounterType;
 import mage.filter.StaticFilters;
 import mage.game.Game;
 import mage.game.events.GameEvent;
 import mage.game.permanent.Permanent;
 import mage.players.Player;
+import mage.target.targetpointer.FixedTargets;
 import mage.util.CardUtil;
 
 /**
  *
- * @author muz
+ * @author muz, JayDi85
  */
 public final class HeartShapedHerb extends CardImpl {
 
@@ -135,19 +137,14 @@ class HeartShapedHerbOneShotEffect extends OneShotEffect {
         game.processAction();
 
         Permanent sacrificed = cost.getPermanents().get(0);
-        // a merged (mutated) permanent leaves as several cards, and each one returns (rule 730.3c)
-        // tokens aren't in the graveyard, so only cards are returned
-        for (Card card : CardUtil.getAllCardsFromPermanentLeftBattlefield(sacrificed, game)) {
-            if (game.getState().getZone(card.getId()) != Zone.GRAVEYARD) {
-                continue;
-            }
-            Player owner = game.getPlayer(card.getOwnerId());
-            if (owner != null && owner.moveCards(card, Zone.BATTLEFIELD, source, game)) {
-                Permanent returned = CardUtil.getPermanentFromCardPutToBattlefield(card, game);
-                if (returned != null) {
-                    returned.addCounters(CounterType.P1P1.createInstance(3), source.getControllerId(), source, game);
-                }
-            }
+        // Find every component card in the public zone it moved to, entering with three +1/+1 counters
+        Cards cardsToReturn = new CardsImpl(CardUtil.getAllCardsFromPermanentLeftBattlefield(sacrificed, game));
+        if (!cardsToReturn.isEmpty()) {
+            OneShotEffect returnEffect = new ReturnToBattlefieldUnderOwnerControlWithCounterTargetEffect(
+                    CounterType.P1P1.createInstance(3)
+            );
+            returnEffect.setTargetPointer(new FixedTargets(cardsToReturn, game));
+            returnEffect.apply(game, source);
         }
 
         new BecomesMonarchSourceEffect().apply(game, source);

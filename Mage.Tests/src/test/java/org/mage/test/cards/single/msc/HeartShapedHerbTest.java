@@ -8,7 +8,7 @@ import org.junit.Test;
 import org.mage.test.serverside.base.CardTestPlayerBase;
 
 /**
- * @author muz
+ * @author muz, JayDi85
  */
 public class HeartShapedHerbTest extends CardTestPlayerBase {
 
@@ -171,6 +171,114 @@ public class HeartShapedHerbTest extends CardTestPlayerBase {
         assertPermanentCount(playerA, HERON, 1);
         assertCounterCount(playerA, HERON, CounterType.P1P1, 3);
         assertPermanentCount(playerA, SAPROLING, 0);
+        Assert.assertEquals("playerA must be the monarch", playerA.getId(), currentGame.getMonarchId());
+    }
+
+    @Test
+    public void test_SacrificeSmallCreature_EntersWithCountersTriggeringElementalBond() {
+        // {2}, {T}, Sacrifice this artifact: You may sacrifice a creature. If you do, return that card
+        // to the battlefield under its owner's control with three +1/+1 counters on it and you become the monarch.
+        addCard(Zone.BATTLEFIELD, playerA, HERB);
+        addCard(Zone.BATTLEFIELD, playerA, "Plains", 2);
+        //
+        // Whenever a creature you control with power 3 or greater enters, draw a card.
+        addCard(Zone.BATTLEFIELD, playerA, "Elemental Bond");
+        addCard(Zone.BATTLEFIELD, playerA, "Llanowar Elves"); // 1/1
+
+        activateAbility(1, PhaseStep.PRECOMBAT_MAIN, playerA, HERB_ABILITY);
+        setChoice(playerA, true); // sacrifice a creature
+        setChoice(playerA, "Llanowar Elves");
+
+        setStrictChooseMode(true);
+        setStopAt(1, PhaseStep.BEGIN_COMBAT);
+        execute();
+
+        assertPermanentCount(playerA, "Llanowar Elves", 1);
+        assertCounterCount(playerA, "Llanowar Elves", CounterType.P1P1, 3);
+        assertPowerToughness(playerA, "Llanowar Elves", 1 + 3, 1 + 3);
+        assertHandCount(playerA, 1); // Elemental Bond triggered because Llanowar Elves entered as 4/4
+        Assert.assertEquals("playerA must be the monarch", playerA.getId(), currentGame.getMonarchId());
+    }
+
+    @Test
+    public void test_SacrificeStolenCreature_ReturnsUnderOwnersControlWithCounters() {
+        // {2}, {T}, Sacrifice this artifact: You may sacrifice a creature. If you do, return that card
+        // to the battlefield under its owner's control with three +1/+1 counters on it and you become the monarch.
+        addCard(Zone.BATTLEFIELD, playerA, HERB);
+        addCard(Zone.BATTLEFIELD, playerA, "Plains", 2);
+        //
+        // Enchant creature
+        // You control enchanted creature.
+        addCard(Zone.HAND, playerA, "Control Magic"); // {2}{U}{U}
+        addCard(Zone.BATTLEFIELD, playerA, "Island", 4);
+        //
+        addCard(Zone.BATTLEFIELD, playerB, "Grizzly Bears"); // 2/2
+
+        castSpell(1, PhaseStep.PRECOMBAT_MAIN, playerA, "Control Magic", "Grizzly Bears");
+        waitStackResolved(1, PhaseStep.PRECOMBAT_MAIN);
+
+        activateAbility(1, PhaseStep.PRECOMBAT_MAIN, playerA, HERB_ABILITY);
+        setChoice(playerA, true); // sacrifice a creature
+        setChoice(playerA, "Grizzly Bears");
+
+        setStrictChooseMode(true);
+        setStopAt(1, PhaseStep.BEGIN_COMBAT);
+        execute();
+
+        assertPermanentCount(playerA, "Grizzly Bears", 0);
+        assertPermanentCount(playerB, "Grizzly Bears", 1);
+        assertCounterCount(playerB, "Grizzly Bears", CounterType.P1P1, 3);
+        assertPowerToughness(playerB, "Grizzly Bears", 2 + 3, 2 + 3);
+        Assert.assertEquals("playerA must be the monarch", playerA.getId(), currentGame.getMonarchId());
+    }
+
+    @Test
+    public void test_SacrificeWithRestInPeace_ReturnsFromExileWithCounters() {
+        // {2}, {T}, Sacrifice this artifact: You may sacrifice a creature. If you do, return that card
+        // to the battlefield under its owner's control with three +1/+1 counters on it and you become the monarch.
+        addCard(Zone.BATTLEFIELD, playerA, HERB);
+        addCard(Zone.BATTLEFIELD, playerA, "Plains", 2);
+        addCard(Zone.BATTLEFIELD, playerA, "Grizzly Bears"); // 2/2
+        //
+        // If a card or token would be put into a graveyard from anywhere, exile it instead.
+        addCard(Zone.BATTLEFIELD, playerB, "Rest in Peace");
+
+        activateAbility(1, PhaseStep.PRECOMBAT_MAIN, playerA, HERB_ABILITY);
+        setChoice(playerA, true); // sacrifice a creature
+        setChoice(playerA, "Grizzly Bears");
+
+        setStrictChooseMode(true);
+        setStopAt(1, PhaseStep.BEGIN_COMBAT);
+        execute();
+
+        assertExileCount(playerA, "Grizzly Bears", 0);
+        assertPermanentCount(playerA, "Grizzly Bears", 1);
+        assertCounterCount(playerA, "Grizzly Bears", CounterType.P1P1, 3);
+        assertPowerToughness(playerA, "Grizzly Bears", 2 + 3, 2 + 3);
+        Assert.assertEquals("playerA must be the monarch", playerA.getId(), currentGame.getMonarchId());
+    }
+
+    @Test
+    public void test_SacrificeWithGrafdiggersCage_DoesNotReturnAndStillBecomesMonarch() {
+        // {2}, {T}, Sacrifice this artifact: You may sacrifice a creature. If you do, return that card
+        // to the battlefield under its owner's control with three +1/+1 counters on it and you become the monarch.
+        addCard(Zone.BATTLEFIELD, playerA, HERB);
+        addCard(Zone.BATTLEFIELD, playerA, "Plains", 2);
+        addCard(Zone.BATTLEFIELD, playerA, "Grizzly Bears");
+        //
+        // Creature cards in graveyards and libraries can't enter the battlefield.
+        addCard(Zone.BATTLEFIELD, playerB, "Grafdigger's Cage");
+
+        activateAbility(1, PhaseStep.PRECOMBAT_MAIN, playerA, HERB_ABILITY);
+        setChoice(playerA, true); // sacrifice a creature
+        setChoice(playerA, "Grizzly Bears");
+
+        setStrictChooseMode(true);
+        setStopAt(1, PhaseStep.BEGIN_COMBAT);
+        execute();
+
+        assertPermanentCount(playerA, "Grizzly Bears", 0);
+        assertGraveyardCount(playerA, "Grizzly Bears", 1);
         Assert.assertEquals("playerA must be the monarch", playerA.getId(), currentGame.getMonarchId());
     }
 }
