@@ -5,23 +5,22 @@ import mage.abilities.Ability;
 import mage.abilities.common.DiesSourceTriggeredAbility;
 import mage.abilities.condition.Condition;
 import mage.abilities.effects.OneShotEffect;
-import mage.abilities.effects.common.ReturnFromGraveyardToBattlefieldWithCounterTargetEffect;
+import mage.abilities.effects.common.ReturnToBattlefieldUnderOwnerControlWithCounterTargetEffect;
 import mage.abilities.effects.common.continuous.AddCardSubTypeTargetEffect;
-import mage.cards.Card;
 import mage.cards.CardImpl;
 import mage.cards.CardSetInfo;
 import mage.constants.*;
 import mage.counters.CounterType;
 import mage.game.Game;
 import mage.game.permanent.Permanent;
-import mage.players.Player;
 import mage.target.targetpointer.FixedTarget;
 import mage.util.CardUtil;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
- * @author ciaccona007
+ * @author ciaccona007, JayDi85
  */
 public final class InfernalVessel extends CardImpl {
 
@@ -34,8 +33,9 @@ public final class InfernalVessel extends CardImpl {
         this.toughness = new MageInt(1);
 
         // When this creature dies, if it wasn't a Demon, return it to the battlefield under its owner's control with two +1/+1 counters on it. It's a Demon in addition to its other types.
-        this.addAbility(new DiesSourceTriggeredAbility(new InfernalVesselReturnEffect())
-                .withInterveningIf(InfernalVesselCondition.instance));
+        this.addAbility(new DiesSourceTriggeredAbility(
+                new InfernalVesselReturnEffect(), false, SetTargetPointer.CARD
+        ).withInterveningIf(InfernalVesselCondition.instance));
     }
 
     private InfernalVessel(final InfernalVessel card) {
@@ -83,25 +83,23 @@ class InfernalVesselReturnEffect extends OneShotEffect {
 
     @Override
     public boolean apply(Game game, Ability source) {
-        Player controller = game.getPlayer(source.getControllerId());
-        if (controller == null || game.getState().getZone(source.getSourceId()) != Zone.GRAVEYARD) {
+        List<UUID> targets = getTargetPointer().getTargets(game, source);
+        if (targets.isEmpty()) {
             return false;
         }
-        Card card = game.getCard(source.getSourceId());
-        if (card == null) {
-            return false;
-        }
-        OneShotEffect effect = new ReturnFromGraveyardToBattlefieldWithCounterTargetEffect(
+        OneShotEffect returnEffect = new ReturnToBattlefieldUnderOwnerControlWithCounterTargetEffect(
                 CounterType.P1P1.createInstance(2)
         );
-        effect.setTargetPointer(new FixedTarget(card, game));
-        effect.apply(game, source);
+        returnEffect.setTargetPointer(getTargetPointer().copy());
+        returnEffect.apply(game, source);
         game.processAction();
-        Permanent permanent = CardUtil.getPermanentFromCardPutToBattlefield(card, game);
-        if (permanent != null) {
-            game.addEffect(new AddCardSubTypeTargetEffect(
-                    SubType.DEMON, Duration.Custom
-            ).setTargetPointer(new FixedTarget(permanent, game)), source);
+        for (UUID cardId : targets) {
+            Permanent permanent = CardUtil.getPermanentFromCardPutToBattlefield(game.getCard(cardId), game);
+            if (permanent != null) {
+                game.addEffect(new AddCardSubTypeTargetEffect(
+                        SubType.DEMON, Duration.Custom
+                ).setTargetPointer(new FixedTarget(permanent, game)), source);
+            }
         }
         return true;
     }
