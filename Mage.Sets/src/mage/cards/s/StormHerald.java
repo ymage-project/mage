@@ -1,16 +1,15 @@
 package mage.cards.s;
 
 import mage.MageInt;
-import mage.MageObject;
 import mage.abilities.Ability;
 import mage.abilities.common.EntersBattlefieldTriggeredAbility;
 import mage.abilities.common.delayed.AtTheBeginOfNextEndStepDelayedTriggeredAbility;
-import mage.abilities.effects.ContinuousEffect;
 import mage.abilities.effects.Effect;
 import mage.abilities.effects.OneShotEffect;
-import mage.abilities.effects.ReplacementEffectImpl;
+import mage.abilities.effects.ReplacementEffect;
 import mage.abilities.effects.common.AttachEffect;
 import mage.abilities.effects.common.ExileTargetEffect;
+import mage.abilities.effects.common.replacement.LeaveBattlefieldExileTargetReplacementEffect;
 import mage.abilities.keyword.HasteAbility;
 import mage.cards.Card;
 import mage.cards.CardImpl;
@@ -23,13 +22,12 @@ import mage.filter.FilterPermanent;
 import mage.filter.StaticFilters;
 import mage.filter.common.FilterControlledCreaturePermanent;
 import mage.game.Game;
-import mage.game.events.GameEvent;
-import mage.game.events.ZoneChangeEvent;
 import mage.game.permanent.Permanent;
 import mage.players.Player;
 import mage.target.Target;
 import mage.target.TargetCard;
 import mage.target.TargetPermanent;
+import mage.target.targetpointer.FixedTarget;
 import mage.target.targetpointer.FixedTargets;
 import mage.util.CardUtil;
 
@@ -39,7 +37,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * @author LevelX2
+ * @author LevelX2, JayDi85
  */
 public final class StormHerald extends CardImpl {
 
@@ -118,65 +116,25 @@ class StormHeraldEffect extends OneShotEffect {
                                 if (permanent != null) {
                                     targetPermanent.addAttachment(permanent.getId(), source, game);
                                     toExile.add(permanent);
+                                    ReplacementEffect replacementEffect = new LeaveBattlefieldExileTargetReplacementEffect("that Aura");
+                                    replacementEffect.setTargetPointer(new FixedTarget(permanent, game));
+                                    game.addEffect(replacementEffect, source);
                                 }
                             }
                         }
                     }
                 }
 
-                ContinuousEffect continuousEffect = new StormHeraldReplacementEffect();
-                continuousEffect.setTargetPointer(new FixedTargets(toExile, game));
-                game.addEffect(continuousEffect, source);
-
-                Effect exileEffect = new ExileTargetEffect("exile those Auras");
-                exileEffect.setTargetPointer(new FixedTargets(toExile, game));
-                game.addDelayedTriggeredAbility(
-                        new AtTheBeginOfNextEndStepDelayedTriggeredAbility(exileEffect), source);
+                if (!toExile.isEmpty()) {
+                    Effect exileEffect = new ExileTargetEffect("exile those Auras");
+                    exileEffect.setTargetPointer(new FixedTargets(toExile, game));
+                    game.addDelayedTriggeredAbility(
+                            new AtTheBeginOfNextEndStepDelayedTriggeredAbility(exileEffect, TargetController.YOU), source);
+                }
             }
             return true;
         }
         return false;
-    }
-}
-
-class StormHeraldReplacementEffect extends ReplacementEffectImpl {
-
-    StormHeraldReplacementEffect() {
-        super(Duration.EndOfTurn, Outcome.Exile);
-        staticText = "If those Auras would leave the battlefield, exile them instead of putting them anywhere else";
-    }
-
-    private StormHeraldReplacementEffect(final StormHeraldReplacementEffect effect) {
-        super(effect);
-    }
-
-    @Override
-    public StormHeraldReplacementEffect copy() {
-        return new StormHeraldReplacementEffect(this);
-    }
-
-    @Override
-    public boolean replaceEvent(GameEvent event, Ability source, Game game) {
-        ((ZoneChangeEvent) event).setToZone(Zone.EXILED);
-        Permanent aura = ((ZoneChangeEvent) event).getTarget();
-        MageObject sourceObject = source.getSourceObject(game);
-        if (aura != null && sourceObject != null) {
-            game.informPlayers(aura.getLogName() + "goes to exile instead (" + sourceObject.getLogName() + ")");
-        }
-        return false;
-    }
-
-    @Override
-    public boolean checksEventType(GameEvent event, Game game) {
-        return event.getType() == GameEvent.EventType.ZONE_CHANGE;
-    }
-
-    @Override
-    public boolean applies(GameEvent event, Ability source, Game game) {
-        return event.getType() == GameEvent.EventType.ZONE_CHANGE
-                && ((ZoneChangeEvent) event).getFromZone() == Zone.BATTLEFIELD
-                && ((ZoneChangeEvent) event).getToZone() != Zone.EXILED
-                && getTargetPointer().getTargets(game, source).contains(event.getTargetId());
     }
 }
 
